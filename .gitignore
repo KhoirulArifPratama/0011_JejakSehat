@@ -10,6 +10,7 @@ backend/.env.*
 
 # Build and generated output
 *.log
+/.idea/
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -22,3 +23,8 @@ backend/.env.*
 .externalNativeBuild
 .cxx
 local.properties
+
+# Scratch files and temporary copies
+/5/
+/qc
+/summary.txt

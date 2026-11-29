@@ -11,10 +11,17 @@ android {
 
     defaultConfig {
         applicationId = "com.example.jejaksehat"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        // Bisa dioverride lewat gradle.properties: API_BASE_URL=http://192.168.1.10:3000/api/
+        buildConfigField(
+            "String",
+            "API_BASE_URL",
+            "\"${project.findProperty("API_BASE_URL") ?: "http://127.0.0.1:3000/api/"}\""
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -33,6 +40,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
