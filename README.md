@@ -1,11 +1,14 @@
 # JejakSehat
 
-Aplikasi Android Jetpack Compose untuk mengelola rekam medis keluarga.
+Aplikasi Android Jetpack Compose untuk mengelola rekam medis keluarga, didukung REST API Node.js/Express dan database MySQL.
 
 ## Struktur Project
 
-- `android-app/` — project Android Kotlin/Jetpack Compose.
-- `backend/` — REST API Node.js/Express dan skema MySQL.
+- `app/` — modul Android Kotlin/Jetpack Compose.
+- `backend/` — REST API Express, skema MySQL, dan seeder admin.
+- `docs/` — catatan arsitektur dan roadmap pengembangan.
+- `DOCUMENTASI/` — struktur folder dan skenario pengujian aplikasi.
+- `gradle/` — version catalog dan Gradle wrapper.
 
 Android dan backend berada dalam satu repository, tetapi memiliki folder dan konfigurasi terpisah.
 
@@ -15,7 +18,7 @@ Android dan backend berada dalam satu repository, tetapi memiliki folder dan kon
 
 Week 1 menyiapkan struktur Android, backend Express, skema database awal, autentikasi JWT, serta dokumentasi kontribusi.
 
-### Week 2 — Penguatan dan Integrasi
+### Week 2 — Penguatan dan Integrasi Awal
 
 Week 2 melanjutkan fondasi dengan fokus pada dokumentasi API, konfigurasi lingkungan yang aman, validasi data, pengujian, dan kesiapan integrasi Android–backend.
 
@@ -27,31 +30,74 @@ Week 2 melanjutkan fondasi dengan fokus pada dokumentasi API, konfigurasi lingku
 - [ ] Integrasi penuh sinkronisasi data Android–backend
 - [ ] Pengujian end-to-end dengan MySQL aktif
 
-## Status Implementasi
+### Week 3 — Integrasi Android–Backend
 
-- [x] Jetpack Compose + Material 3
-- [x] Navigation Compose
-- [x] Login/register dasar dan role Pasien/Admin
-- [x] Dashboard role-aware
-- [x] CRUD anggota keluarga dasar
-- [x] CRUD fasilitas kesehatan dasar
-- [x] CRUD riwayat kesehatan dasar
-- [x] CRUD kunjungan dasar
-- [x] Pencarian pada data utama
-- [x] Build debug berhasil
-- [ ] Backend REST API Express
-- [ ] JWT access token dan refresh token server
-- [ ] Database MySQL
-- [ ] Retrofit dan interceptor token
-- [ ] DataStore token persistence
-- [ ] Penyimpanan dan pemilihan gambar dokumen medis
-- [x] Backend Express + skema MySQL awal
-- [x] Endpoint JWT register/login/refresh/logout/me
-- [x] Endpoint anggota dan faskes dengan otorisasi role
+Week 3 memindahkan modul Android ke root project dan mengganti data demo lokal dengan REST API sungguhan. Sesi login, penanganan token, CRUD, unggah dokumen, serta pembatasan role kini berjalan end-to-end.
+
+- [x] Modul Android dipindahkan dari `android-app/` ke root project
+- [x] Klien Retrofit + Gson dengan pencatatan request
+- [x] Interceptor Bearer token dan refresh otomatis saat `401`
+- [x] Sesi login dan data pengguna tersimpan di DataStore
+- [x] Repository + `StateFlow` dengan pola MVVM
+- [x] Navigasi 16 rute dan bottom navigation khusus Pasien
+- [x] CRUD anggota, riwayat, kunjungan, dokumen, dan faskes melalui API
+- [x] Unggah dokumen JPG/PNG maksimal 5 MB dari galeri atau kamera
+- [x] Backend menolak akses data medis untuk role Admin
+- [x] Validasi faskes unik (nama + kota) dan format telepon
+- [x] Dokumentasi 14 skenario uji wajib
+- [ ] Pengujian end-to-end otomatis dengan MySQL aktif
+
+## Fitur Utama
+
+- Splash screen yang memeriksa token sebelum membuka beranda.
+- Register dan login dengan validasi per field serta pesan error yang jelas.
+- Dashboard role-aware untuk Pasien dan Admin.
+- CRUD anggota keluarga, riwayat penyakit/alergi, kunjungan, dan faskes.
+- Pencarian lokal pada setiap daftar data.
+- Dokumen medis disimpan di penyimpanan internal aplikasi; server menyimpan metadatanya.
+- Konfirmasi sebelum menghapus data, termasuk peringatan `409` saat faskes masih dipakai.
+- Snackbar global dengan aksi "Coba lagi" untuk kegagalan jaringan.
+
+## Matriks Akses
+
+| Fitur | PASIEN | ADMIN |
+| --- | --- | --- |
+| Beranda | Ya | Ya |
+| Anggota keluarga | Ya | Tidak |
+| Riwayat kesehatan | Ya | Tidak |
+| Kunjungan | Ya | Tidak |
+| Dokumen medis | Ya | Tidak |
+| Faskes | Lihat | Kelola |
+| Profil | Ya | Ya |
+
+Pembatasan ini diterapkan di aplikasi dan diverifikasi kembali oleh backend.
+
+## Arsitektur Aplikasi
+
+- **UI** — Jetpack Compose + Material 3, tanpa XML layout.
+- **State** — `AppViewModel` menyimpan sesi, daftar data, status loading, dan pesan global.
+- **Data** — `data/Api.kt` (Retrofit), `data/Repository.kt` (pemetaan error), `data/SessionStore.kt` (DataStore), `data/FileManager.kt` (berkas lokal), dan `data/Models.kt` (DTO).
+- **Navigasi** — Navigation Compose dengan rute bertipe dan penjagaan role.
+- **Autentikasi** — access token pada header `Authorization`; `401` memicu refresh token dan mengulang request. Jika refresh gagal, sesi dibersihkan dan pengguna kembali ke login.
+- **Berkas** — gambar dokumen disimpan di `filesDir/dokumen/`; kamera memakai `FileProvider` dan berkas sementara di `cacheDir/camera/`.
 
 ## Menjalankan
 
-Buka folder `android-app/` di Android Studio, tunggu Gradle sync, kemudian jalankan modul `app` pada emulator Android API 26+.
+### Android
+
+Buka root project di Android Studio, tunggu Gradle sync, lalu jalankan modul `app` pada emulator Android API 26+.
+
+Base URL API dapat diubah lewat `gradle.properties`:
+
+```properties
+API_BASE_URL=http://10.0.2.2:3000/api/
+```
+
+Nilai bawaan `http://127.0.0.1:3000/api/` cocok bila emulator dihubungkan dengan:
+
+```bash
+adb reverse tcp:3000 tcp:3000
+```
 
 ### Menjalankan Backend
 
@@ -62,51 +108,67 @@ Buka folder `android-app/` di Android Studio, tunggu Gradle sync, kemudian jalan
 
 Jangan commit file `.env`, password, token, atau dependency hasil instalasi.
 
-APK debug:
+APK debug dihasilkan di:
 
-`android-app/app/build/outputs/apk/debug/app-debug.apk`
+`app/build/outputs/apk/debug/app-debug.apk`
 
 ## Akun Demo
 
 - Pasien: gunakan email biasa yang valid dan password minimal 8 karakter.
 - Admin: gunakan email yang mengandung kata `admin` dan password minimal 8 karakter.
 
-## Backend API
-
-Backend berada di folder `backend/`.
-
-```bash
-cd backend
-npm install
-copy .env.example .env
-```
-
-Backend berada di folder `backend/` pada root project. Buat database MySQL dengan menjalankan `backend/schema.sql`, isi nilai `backend/.env`, lalu jalankan perintah berikut dari folder `backend/`:
-
-```bash
-npm run seed:admin
-npm start
-```
-
-Seeder membuat akun Admin tanpa register publik. Default akun demo:
+Seeder membuat akun Admin tanpa register publik:
 
 ```text
 Email: admin@jejaksehat.local
 Password: Admin12345
 ```
 
-Base URL API: `http://localhost:3000/api`
+## Backend API
 
-Endpoint yang tersedia:
+Base URL API: `http://localhost:3000/api`
 
 - `POST /auth/register`
 - `POST /auth/login`
 - `POST /auth/refresh`
 - `POST /auth/logout`
 - `GET /auth/me`
-- `GET|POST /anggota`
-- `GET|POST /faskes` (POST hanya Admin)
+- `GET|POST|PUT|DELETE /anggota` (khusus Pasien)
+- `GET|POST|PUT|DELETE /riwayat` (khusus Pasien)
+- `GET|POST|PUT|DELETE /kunjungan` (khusus Pasien)
+- `GET|POST|PUT|DELETE /dokumen` (khusus Pasien)
+- `GET /faskes` (semua role), `POST|PUT|DELETE /faskes` (khusus Admin)
 
-Android emulator memakai `http://10.0.2.2:3000/api` untuk mengakses backend di komputer host.
+Endpoint daftar mendukung query `q` untuk pencarian. Backend memeriksa role dan kepemilikan data pada setiap request.
 
-> Android saat ini masih memiliki data demo lokal sebagai fallback. Integrasi Retrofit akan dilakukan setelah alamat backend dipastikan saat demo.
+## Pengujian
+
+```bash
+# Unit test Android
+./gradlew test
+
+# Build APK debug
+./gradlew assembleDebug
+```
+
+Skenario uji manual lengkap (14 kasus, termasuk `401`, `409`, berkas hilang, dan validasi 5 MB) tersedia di `DOCUMENTASI/0011_JejakSehat/Android_Struktur_dan_14_Skenario_Uji.md`.
+
+## Status Implementasi
+
+- [x] Jetpack Compose + Material 3
+- [x] Navigation Compose dan bottom navigation role-aware
+- [x] Login/register dan sesi DataStore
+- [x] Dashboard role-aware
+- [x] CRUD anggota keluarga
+- [x] CRUD fasilitas kesehatan
+- [x] CRUD riwayat kesehatan
+- [x] CRUD kunjungan
+- [x] CRUD dokumen medis dan penyimpanan berkas lokal
+- [x] Pencarian pada data utama
+- [x] Build debug dan unit test berhasil
+- [x] Backend Express + skema MySQL
+- [x] Endpoint JWT register/login/refresh/logout/me
+- [x] Endpoint anggota dan faskes dengan otorisasi role
+- [x] Retrofit dan interceptor token
+- [x] Refresh token otomatis dan pengalihan ke login
+- [ ] Pengujian end-to-end otomatis dengan MySQL aktif

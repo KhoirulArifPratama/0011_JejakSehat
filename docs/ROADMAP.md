@@ -8,10 +8,28 @@
 - Menyusun skema database dan autentikasi awal.
 - Mendokumentasikan ruang lingkup dan arsitektur.
 
+## Minggu 2 — Penguatan dan Integrasi Awal
+
+- Mendokumentasikan kontrak endpoint dan konfigurasi environment.
+- Memperkuat validasi input dan unit test.
+- Menyiapkan panduan koneksi emulator ke backend.
+- Menetapkan checklist kontribusi mingguan.
+
+## Minggu 3 — Integrasi Android–Backend
+
+- Memindahkan modul Android ke root project.
+- Menambahkan Retrofit, Gson, DataStore, dan logging OkHttp.
+- Menerapkan interceptor token dan refresh otomatis.
+- Menyimpan sesi login beserta profil pengguna di DataStore.
+- Menghubungkan seluruh layar CRUD ke REST API.
+- Menyimpan dokumen medis di penyimpanan internal dengan validasi 5 MB JPG/PNG.
+- Menegakkan pembatasan role Pasien dan Admin di backend.
+- Menambahkan validasi keunikan faskes dan format telepon.
+- Menyusun 14 skenario uji manual.
+
 ## Tahap berikutnya
 
-- Integrasi Retrofit antara Android dan backend.
-- Menyimpan sesi login menggunakan DataStore.
-- Menambahkan validasi dan penanganan error API.
-- Menyempurnakan CRUD rekam medis dan upload dokumen.
-- Menambahkan pengujian fitur dan dokumentasi demo.
+- Pengujian end-to-end otomatis dengan MySQL aktif.
+- Penyempurnaan aksesibilitas dan tampilan adaptif.
+- Pengujian regresi untuk alur autentikasi dan unggah dokumen.
+- Persiapan demo akhir dan dokumentasi rilis.

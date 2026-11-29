@@ -23,9 +23,10 @@
 - [ ] Cari riwayat.
 - [ ] Tambah kunjungan.
 - [ ] Cari kunjungan.
-- [ ] Pilih dokumen JPG/PNG.
+- [ ] Pilih dokumen JPG/PNG (maksimal 5 MB) dari galeri atau kamera.
 - [ ] Tunjukkan metadata nama dan ukuran dokumen.
-- [ ] Logout.
+- [ ] Buka detail dokumen dan pastikan berkas tampil.
+- [ ] Logout dan pastikan sesi DataStore terhapus.
 
 ## Alur Admin
 
