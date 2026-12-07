@@ -28,3 +28,11 @@ local.properties
 /5/
 /qc
 /summary.txt
+/srs_text.txt
+/Selesai.txt
+
+# Diagram build iterations and previews
+docs/diagrams/preview/
+docs/diagrams/_test.drawio
+docs/diagrams/JejakSehat-Diagrams-v*.pdf
+docs/diagrams/JejakSehat-Diagrams-A1.pdf
