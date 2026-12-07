@@ -27,6 +27,15 @@
 - Menambahkan validasi keunikan faskes dan format telepon.
 - Menyusun 14 skenario uji manual.
 
+## Minggu 4 — Dokumentasi Diagram UML
+
+- Menyusun 10 diagram UML: ERD, use case, tujuh activity diagram, dan kamus data.
+- Menggambar diagram di draw.io sebagai satu berkas sumber yang dapat disunting ulang.
+- Mengekspor seluruh diagram menjadi PDF vektor agar tetap tajam saat dicetak.
+- Menyusun Lampiran D pada halaman A3 landscape dan menggabungkannya ke dokumen SRS.
+- Menyelaraskan relasi aktor use case dengan tabel Lampiran B (Pasien ke logout, Admin ke login).
+- Menambahkan peta halaman Lampiran D dan catatan penyisipan diagram.
+
 ## Tahap berikutnya
 
 - Pengujian end-to-end otomatis dengan MySQL aktif.
