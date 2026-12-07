@@ -47,6 +47,17 @@ Week 3 memindahkan modul Android ke root project dan mengganti data demo lokal d
 - [x] Dokumentasi 14 skenario uji wajib
 - [ ] Pengujian end-to-end otomatis dengan MySQL aktif
 
+### Week 4 — Dokumentasi Diagram UML
+
+Week 4 melengkapi dokumen SRS dengan sepuluh diagram perancangan yang disusun ulang di draw.io dan disajikan sebagai Lampiran D. Diagram diekspor sebagai PDF vektor sehingga tetap tajam saat dicetak maupun di-zoom.
+
+- [x] ERD lima entitas utama beserta relasi antar-entitas
+- [x] Use case diagram yang selaras dengan tabel aktor Lampiran B
+- [x] Tujuh activity diagram untuk alur utama aplikasi
+- [x] Kamus data dalam bentuk tabel yang terbaca
+- [x] Ekspor vektor ke PDF dan penyusunan Lampiran D pada halaman A3 landscape
+- [x] Peta halaman dan catatan penyisipan diagram ke SRS
+
 ## Fitur Utama
 
 - Splash screen yang memeriksa token sebelum membuka beranda.
