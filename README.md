@@ -171,7 +171,12 @@ Endpoint daftar mendukung query `q` untuk pencarian. Backend memeriksa role dan 
 
 # Build APK debug
 ./gradlew assembleDebug
+
+# Unit test backend (tanpa MySQL)
+cd backend && npm test
 ```
+
+Pengujian backend memakai `node:test` bawaan Node.js dan tidak membutuhkan koneksi database. Berkas uji berada di `backend/test/`, dengan sumber aturan validasi di `backend/src/validation.js`.
 
 Skenario uji manual lengkap (14 kasus, termasuk `401`, `409`, berkas hilang, dan validasi 5 MB) tersedia di `DOCUMENTASI/0011_JejakSehat/Android_Struktur_dan_14_Skenario_Uji.md`.
 
