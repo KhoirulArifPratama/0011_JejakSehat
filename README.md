@@ -58,6 +58,17 @@ Week 4 melengkapi dokumen SRS dengan sepuluh diagram perancangan yang disusun ul
 - [x] Ekspor vektor ke PDF dan penyusunan Lampiran D pada halaman A3 landscape
 - [x] Peta halaman dan catatan penyisipan diagram ke SRS
 
+### Week 5 — Pengujian dan Kesiapan Rilis
+
+Week 5 berfokus pada pengujian otomatis level unit dan perapian jalur rilis. Aturan validasi backend dipisahkan ke modul tersendiri agar dapat diuji tanpa koneksi MySQL, lalu dijalankan melalui `npm test` di folder `backend/`.
+
+- [ ] Validasi backend dipisahkan ke modul `backend/src/validation.js`
+- [ ] Pengujian unit validasi tanggal, telepon, dan email dengan `node:test`
+- [ ] Skrip `npm test` pada backend
+- [ ] Panduan menjalankan pengujian diperbarui
+- [ ] Status implementasi minggu 5 dicatat
+- [ ] Pengujian end-to-end otomatis dengan MySQL aktif
+
 ## Fitur Utama
 
 - Splash screen yang memeriksa token sebelum membuka beranda.
