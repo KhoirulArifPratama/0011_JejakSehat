@@ -62,11 +62,11 @@ Week 4 melengkapi dokumen SRS dengan sepuluh diagram perancangan yang disusun ul
 
 Week 5 berfokus pada pengujian otomatis level unit dan perapian jalur rilis. Aturan validasi backend dipisahkan ke modul tersendiri agar dapat diuji tanpa koneksi MySQL, lalu dijalankan melalui `npm test` di folder `backend/`.
 
-- [ ] Validasi backend dipisahkan ke modul `backend/src/validation.js`
-- [ ] Pengujian unit validasi tanggal, telepon, dan email dengan `node:test`
-- [ ] Skrip `npm test` pada backend
-- [ ] Panduan menjalankan pengujian diperbarui
-- [ ] Status implementasi minggu 5 dicatat
+- [x] Validasi backend dipisahkan ke modul `backend/src/validation.js`
+- [x] Pengujian unit validasi tanggal, telepon, dan email dengan `node:test`
+- [x] Skrip `npm test` pada backend
+- [x] Panduan menjalankan pengujian diperbarui
+- [x] Status implementasi minggu 5 dicatat
 - [ ] Pengujian end-to-end otomatis dengan MySQL aktif
 
 ## Fitur Utama
@@ -193,6 +193,7 @@ Skenario uji manual lengkap (14 kasus, termasuk `401`, `409`, berkas hilang, dan
 - [x] CRUD dokumen medis dan penyimpanan berkas lokal
 - [x] Pencarian pada data utama
 - [x] Build debug dan unit test berhasil
+- [x] Pengujian unit validasi backend (`npm test`)
 - [x] Backend Express + skema MySQL
 - [x] Endpoint JWT register/login/refresh/logout/me
 - [x] Endpoint anggota dan faskes dengan otorisasi role
