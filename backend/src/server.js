@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import mysql from 'mysql2/promise';
+import { validDate, validPhone, validEmail } from './validation.js';
 
 const app = express();
 app.use(cors()); app.use(express.json());
@@ -26,14 +27,6 @@ const auth = (req, res, next) => {
 const admin = (req, res, next) => req.user.role === 'ADMIN' ? next() : res.status(403).json({ message: 'Akses Admin diperlukan' });
 const patientOnly = (req, res, next) => req.user.role === 'PASIEN' ? next() : res.status(403).json({ message: 'Akses data medis hanya untuk pasien' });
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-const validDate = value => {
-  if (!value) return true;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && date <= new Date();
-};
-const validPhone = value => !value || /^[0-9 +\-]+$/.test(value);
-const validEmail = value => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 app.get('/', (_, res) => res.json({ service: 'JejakSehat API', status: 'ok', message: 'Backend aktif', health: '/api/health' }));
 app.get('/api/health', (_, res) => res.json({ service: 'JejakSehat API', status: 'ok' }));
