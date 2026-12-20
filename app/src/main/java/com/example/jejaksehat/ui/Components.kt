@@ -84,6 +84,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -105,7 +107,8 @@ import java.time.LocalDate
 @Composable
 fun InitialAvatar(name: String?, size: Dp = 44.dp, background: Color = Mint, foreground: Color = Emerald) {
     Box(
-        Modifier.size(size).background(background, CircleShape),
+        Modifier.size(size).background(background, CircleShape)
+            .semantics { contentDescription = "Avatar ${Fmt.initials(name)}" },
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -214,7 +217,7 @@ fun SearchBar(
         modifier = modifier.fillMaxWidth().height(52.dp),
         singleLine = true,
         placeholder = { Text(placeholder, color = Muted, fontSize = 14.sp) },
-        leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp), tint = Muted) },
+        leadingIcon = { Icon(Icons.Outlined.Search, "Cari", Modifier.size(20.dp), tint = Muted) },
         trailingIcon = if (value.isNotEmpty()) {
             { IconButton({ onValueChange("") }) { Icon(Icons.Outlined.Clear, "Hapus pencarian", Modifier.size(18.dp), tint = Muted) } }
         } else null,
