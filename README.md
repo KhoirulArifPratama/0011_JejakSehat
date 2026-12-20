@@ -69,6 +69,16 @@ Week 5 berfokus pada pengujian otomatis level unit dan perapian jalur rilis. Atu
 - [x] Status implementasi minggu 5 dicatat
 - [ ] Pengujian end-to-end otomatis dengan MySQL aktif
 
+### Week 6 — Penyempurnaan UI dan Pengujian
+
+Week 6 menyempurnakan pengalaman pengguna dan memperkuat cakupan pengujian. Komponen antarmuka bersama diberi label aksesibilitas, kasus batas validasi ditambahkan pada unit test Android maupun backend, dan panduan aksesibilitas didokumentasikan.
+
+- [x] Unit test validasi Android diperluas untuk email, nama, relasi, batas tinggi/berat, dan ukuran dokumen
+- [x] Unit test validasi backend ditambah untuk tahun kabisat, format tanggal, nomor telepon, dan email
+- [x] Label aksesibilitas ditambahkan pada avatar dan kolom pencarian
+- [x] Panduan aksesibilitas dan tampilan adaptif didokumentasikan pada `docs/AKSESIBILITAS.md`
+- [x] Status implementasi minggu 6 dicatat
+
 ## Fitur Utama
 
 - Splash screen yang memeriksa token sebelum membuka beranda.
