@@ -45,3 +45,27 @@ test('validEmail menolak format tanpa domain atau bukan string', () => {
   assert.equal(validEmail('a b@c.d'), false);
   assert.equal(validEmail(null), false);
 });
+
+test('validDate menangani tahun kabisat dengan benar', () => {
+  assert.equal(validDate('2024-02-29'), true);
+  assert.equal(validDate('2023-02-29'), false);
+  assert.equal(validDate(''), true);
+});
+
+test('validDate menolak nilai bukan tanggal valid', () => {
+  assert.equal(validDate('2024-13-01'), false);
+  assert.equal(validDate('2024-00-10'), false);
+  assert.equal(validDate(true), false);
+});
+
+test('validPhone menerima nilai kosong dan menolak simbol lain', () => {
+  assert.equal(validPhone(null), true);
+  assert.equal(validPhone('0812/3456'), false);
+  assert.equal(validPhone('0812.3456'), false);
+});
+
+test('validEmail menolak spasi ganda dan domain tanpa titik', () => {
+  assert.equal(validEmail('pasien@@jejaksehat.local'), false);
+  assert.equal(validEmail('pasien@jejaksehat'), false);
+  assert.equal(validEmail('   '), false);
+});
