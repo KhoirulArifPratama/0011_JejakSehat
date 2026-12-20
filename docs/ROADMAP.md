@@ -36,6 +36,20 @@
 - Menyelaraskan relasi aktor use case dengan tabel Lampiran B (Pasien ke logout, Admin ke login).
 - Menambahkan peta halaman Lampiran D dan catatan penyisipan diagram.
 
+## Minggu 5 — Pengujian dan Kesiapan Rilis
+
+- Memisahkan aturan validasi backend ke modul `backend/src/validation.js`.
+- Menambahkan unit test validasi backend dengan `node:test`.
+- Menambahkan skrip `npm test` dan panduan menjalankan pengujian.
+- Memperbarui status implementasi dan kesiapan rilis.
+
+## Minggu 6 — Penyempurnaan UI dan Pengujian
+
+- Memperluas cakupan unit test validasi Android dan backend.
+- Menambahkan label aksesibilitas pada komponen antarmuka bersama.
+- Mendokumentasikan panduan aksesibilitas dan tampilan adaptif.
+- Menyiapkan verifikasi akhir alur utama sebelum rilis.
+
 ## Tahap berikutnya
 
 - Pengujian end-to-end otomatis dengan MySQL aktif.
