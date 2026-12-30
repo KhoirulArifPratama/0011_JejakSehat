@@ -50,6 +50,13 @@
 - Mendokumentasikan panduan aksesibilitas dan tampilan adaptif.
 - Menyiapkan verifikasi akhir alur utama sebelum rilis.
 
+## Minggu 7 — Finalisasi dan Rilis
+
+- Menetapkan versi rilis akhir aplikasi.
+- Menyusun catatan rilis dan laporan verifikasi akhir.
+- Memfinalkan checklist demo untuk kebutuhan presentasi.
+- Memastikan seluruh dokumentasi dan riwayat commit sinkron dengan kondisi final.
+
 ## Tahap berikutnya
 
 - Pengujian end-to-end otomatis dengan MySQL aktif.
