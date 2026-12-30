@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.jejaksehat"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         // Bisa dioverride lewat gradle.properties: API_BASE_URL=http://192.168.1.10:3000/api/
         buildConfigField(
