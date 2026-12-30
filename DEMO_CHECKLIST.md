@@ -48,3 +48,18 @@
 - MySQL sebagai database utama, bukan Room.
 - File dokumen disimpan di internal storage perangkat.
 - Role dan kepemilikan data diperiksa backend.
+
+## Verifikasi Akhir Rilis
+
+- [ ] `./gradlew testDebugUnitTest` lulus seluruhnya.
+- [ ] `cd backend && npm test` lulus seluruhnya.
+- [ ] `./gradlew assembleDebug` menghasilkan APK terbaru.
+- [ ] Seluruh 14 skenario uji manual di `DOCUMENTASI/` telah dicoba.
+- [ ] SRS final dan Lampiran D sesuai versi terakhir.
+- [ ] Repository bersih: `git status` tanpa perubahan tertunda.
+
+## Catatan Demo Final
+
+- Demo dimulai dari login Pasien, dilanjutkan CRUD anggota, kunjungan, dan dokumen.
+- Setelah itu demo Admin untuk kelola faskes, termasuk penanganan `409`.
+- Tutup dengan logout dan tunjukkan sesi DataStore terhapus.
