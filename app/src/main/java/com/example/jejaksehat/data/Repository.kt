@@ -37,8 +37,8 @@ class JejakSehatRepository(
             is ApiResult.Err -> r
         }
 
-    suspend fun register(nama: String, email: String, password: String): ApiResult<User> =
-        safe { api.register(RegisterRequest(nama.trim(), email.trim().lowercase(), password.noLineBreaks())) }
+    suspend fun register(nama: String, email: String, telepon: String, password: String): ApiResult<User> =
+        safe { api.register(RegisterRequest(nama.trim(), email.trim().lowercase(), telepon.trim(), password.noLineBreaks())) }
 
     suspend fun me(): ApiResult<User> = when (val r = safe { api.me() }) {
         is ApiResult.Ok -> { store.saveUser(r.value); r }

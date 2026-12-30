@@ -2,6 +2,7 @@ package com.example.jejaksehat.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -18,30 +20,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EventNote
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material.icons.automirrored.outlined.EventNote
+import androidx.compose.material.icons.outlined.Healing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,23 +55,33 @@ import com.example.jejaksehat.data.Catalog
 import com.example.jejaksehat.data.VisitRequest
 import com.example.jejaksehat.ui.AppDateField
 import com.example.jejaksehat.ui.AppDropdown
+import com.example.jejaksehat.ui.AppFilterChip
 import com.example.jejaksehat.ui.AppTextField
 import com.example.jejaksehat.ui.ConfirmDialog
 import com.example.jejaksehat.ui.ErrorState
+import com.example.jejaksehat.ui.FormSection
 import com.example.jejaksehat.ui.FormShell
+import com.example.jejaksehat.ui.GradientIconButton
 import com.example.jejaksehat.ui.HairlineCard
+import com.example.jejaksehat.ui.HeaderIconButton
 import com.example.jejaksehat.ui.InlineError
+import com.example.jejaksehat.ui.InfoCard
 import com.example.jejaksehat.ui.InfoRow
 import com.example.jejaksehat.ui.ListShell
 import com.example.jejaksehat.ui.LoadingState
 import com.example.jejaksehat.ui.PageHeader
 import com.example.jejaksehat.ui.SectionTitle
 import com.example.jejaksehat.ui.theme.Danger
+import com.example.jejaksehat.ui.theme.DangerSoft
 import com.example.jejaksehat.ui.theme.Emerald
+import com.example.jejaksehat.ui.theme.EmeraldDark
 import com.example.jejaksehat.ui.theme.Hairline
+import com.example.jejaksehat.ui.theme.HeroGradient
 import com.example.jejaksehat.ui.theme.Ink
 import com.example.jejaksehat.ui.theme.Mint
 import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.PageBackground
+import com.example.jejaksehat.ui.theme.PageBackgroundBrush
 import com.example.jejaksehat.util.Fmt
 import com.example.jejaksehat.util.Rules
 
@@ -83,7 +95,7 @@ fun VisitListScreen(
     val members by vm.members.collectAsState()
 
     var query by rememberSaveable { mutableStateOf("") }
-    var memberFilter by rememberSaveable { mutableStateOf(0) }
+    var memberFilter by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         vm.loadVisits()
@@ -119,57 +131,33 @@ fun VisitListScreen(
         emptyMessage = if (query.isBlank() && memberFilter == 0)
             "Catat kunjungan ke rumah sakit, klinik, atau puskesmas beserta keluhan dan diagnosisnya."
         else "Ubah kata kunci atau filter anggota.",
-        emptyIcon = Icons.Outlined.EventNote,
+        emptyIcon = Icons.AutoMirrored.Outlined.EventNote,
         emptyActionLabel = if (query.isBlank() && memberFilter == 0) "Catat Kunjungan" else null,
         onEmptyAction = if (query.isBlank() && memberFilter == 0) onAdd else null,
         onRetry = { vm.loadVisits() },
         onRefresh = { vm.loadVisits(); vm.loadMembers() },
         actions = {
-            FilledIconButton(
-                onClick = onAdd,
-                modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = Emerald,
-                    contentColor = Color.White
-                )
-            ) {
-                Icon(Icons.Outlined.Add, "Catat kunjungan", Modifier.size(22.dp))
-            }
+            GradientIconButton(
+                icon = Icons.Outlined.Add,
+                contentDescription = "Catat kunjungan",
+                onClick = onAdd
+            )
         },
         filters = {
             if (members.data.size > 1) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
-                        FilterChip(
+                        AppFilterChip(
+                            label = "Semua",
                             selected = memberFilter == 0,
-                            onClick = { memberFilter = 0 },
-                            label = { Text("Semua") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Mint,
-                                selectedLabelColor = Emerald,
-                                containerColor = Color.White,
-                                labelColor = Muted
-                            )
+                            onClick = { memberFilter = 0 }
                         )
                     }
                     items(members.data, key = { "filter-${it.id}" }) { member ->
-                        FilterChip(
+                        AppFilterChip(
+                            label = member.namaLengkap,
                             selected = memberFilter == member.id,
-                            onClick = { memberFilter = member.id },
-                            label = {
-                                Text(
-                                    member.namaLengkap,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Mint,
-                                selectedLabelColor = Emerald,
-                                containerColor = Color.White,
-                                labelColor = Muted
-                            )
+                            onClick = { memberFilter = member.id }
                         )
                     }
                 }
@@ -303,89 +291,97 @@ fun VisitFormScreen(
             InlineError("Belum ada data faskes dari admin. Coba muat ulang nanti.")
         }
 
-        AppDropdown(
-            label = "Anggota keluarga",
-            options = members.data.map { it.id.toString() to it.namaLengkap },
-            selected = anggota.ifBlank { null },
-            onSelect = {
-                anggota = it
-                riwayatId = ""
-                anggotaError = null
-            },
-            error = anggotaError,
-            enabled = visitId == 0
-        )
-        if (visitId != 0) {
+        FormSection("Informasi Kunjungan", icon = Icons.AutoMirrored.Outlined.EventNote) {
+            AppDropdown(
+                label = "Anggota keluarga",
+                options = members.data.map { it.id.toString() to it.namaLengkap },
+                selected = anggota.ifBlank { null },
+                onSelect = {
+                    anggota = it
+                    riwayatId = ""
+                    anggotaError = null
+                },
+                error = anggotaError,
+                enabled = visitId == 0
+            )
+            if (visitId != 0) {
+                Text(
+                    "Anggota tidak dapat diubah saat mengedit kunjungan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+            }
+            AppDropdown(
+                label = "Fasilitas kesehatan",
+                options = facilities.data.map {
+                    it.id.toString() to (it.kota?.takeIf { k -> k.isNotBlank() }?.let { k -> "${it.nama} • $k" } ?: it.nama)
+                },
+                selected = faskes.ifBlank { null },
+                onSelect = { faskes = it; faskesError = null },
+                error = faskesError
+            )
+            AppDateField(
+                label = "Tanggal kunjungan",
+                value = tanggal,
+                onChange = { tanggal = it; tanggalError = null },
+                error = tanggalError,
+                allowFuture = false
+            )
+            AppTextField(
+                label = "Nama dokter (opsional)",
+                value = dokter,
+                onValueChange = { dokter = it }
+            )
+        }
+
+        FormSection("Keluhan & Diagnosis", icon = Icons.Outlined.Healing) {
+            AppTextField(
+                label = "Keluhan",
+                value = keluhan,
+                onValueChange = { keluhan = it; keluhanError = null; formError = null },
+                error = keluhanError,
+                singleLine = false,
+                minLines = 3
+            )
+            AppTextField(
+                label = "Diagnosis",
+                value = diagnosis,
+                onValueChange = { diagnosis = it; keluhanError = null; formError = null },
+                singleLine = false,
+                minLines = 3
+            )
             Text(
-                "Anggota tidak dapat diubah saat mengedit kunjungan.",
+                "Minimal salah satu dari keluhan atau diagnosis wajib diisi.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Muted,
                 fontSize = 11.sp
             )
+            AppTextField(
+                label = "Tindakan / terapi (opsional)",
+                value = tindakan,
+                onValueChange = { tindakan = it },
+                singleLine = false,
+                minLines = 2
+            )
+            AppDropdown(
+                label = "Riwayat penyakit terkait (opsional)",
+                options = listOf("" to "Tidak terkait") + memberRecords.map { it.id.toString() to it.nama },
+                selected = riwayatId,
+                onSelect = { riwayatId = it },
+                enabled = memberRecords.isNotEmpty()
+            )
         }
-        AppDropdown(
-            label = "Fasilitas kesehatan",
-            options = facilities.data.map {
-                it.id.toString() to (it.kota?.takeIf { k -> k.isNotBlank() }?.let { k -> "${it.nama} • $k" } ?: it.nama)
-            },
-            selected = faskes.ifBlank { null },
-            onSelect = { faskes = it; faskesError = null },
-            error = faskesError
-        )
-        AppDateField(
-            label = "Tanggal kunjungan",
-            value = tanggal,
-            onChange = { tanggal = it; tanggalError = null },
-            error = tanggalError,
-            allowFuture = false
-        )
-        AppTextField(
-            label = "Nama dokter (opsional)",
-            value = dokter,
-            onValueChange = { dokter = it }
-        )
-        AppTextField(
-            label = "Keluhan",
-            value = keluhan,
-            onValueChange = { keluhan = it; keluhanError = null; formError = null },
-            error = keluhanError,
-            singleLine = false,
-            minLines = 3
-        )
-        AppTextField(
-            label = "Diagnosis",
-            value = diagnosis,
-            onValueChange = { diagnosis = it; keluhanError = null; formError = null },
-            singleLine = false,
-            minLines = 3
-        )
-        Text(
-            "Minimal salah satu dari keluhan atau diagnosis wajib diisi.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-            fontSize = 11.sp
-        )
-        AppTextField(
-            label = "Tindakan / terapi (opsional)",
-            value = tindakan,
-            onValueChange = { tindakan = it },
-            singleLine = false,
-            minLines = 2
-        )
-        AppDropdown(
-            label = "Riwayat penyakit terkait (opsional)",
-            options = listOf("" to "Tidak terkait") + memberRecords.map { it.id.toString() to it.nama },
-            selected = riwayatId,
-            onSelect = { riwayatId = it },
-            enabled = memberRecords.isNotEmpty()
-        )
-        AppTextField(
-            label = "Catatan (opsional)",
-            value = catatan,
-            onValueChange = { catatan = it },
-            singleLine = false,
-            minLines = 3
-        )
+
+        FormSection("Catatan", icon = Icons.Outlined.Description) {
+            AppTextField(
+                label = "Catatan (opsional)",
+                value = catatan,
+                onValueChange = { catatan = it },
+                singleLine = false,
+                minLines = 3
+            )
+        }
     }
 }
 
@@ -427,7 +423,7 @@ fun VisitDetailScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding(),
+        modifier = Modifier.fillMaxSize().background(PageBackgroundBrush).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -436,43 +432,103 @@ fun VisitDetailScreen(
                 title = "Detail Kunjungan",
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Outlined.Edit, "Ubah kunjungan", tint = Emerald)
-                    }
-                    IconButton(onClick = { showDelete = true }) {
-                        Icon(Icons.Outlined.DeleteOutline, "Hapus kunjungan", tint = Danger)
-                    }
+                    HeaderIconButton(
+                        icon = Icons.Outlined.Edit,
+                        contentDescription = "Ubah kunjungan",
+                        onClick = onEdit
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    HeaderIconButton(
+                        icon = Icons.Outlined.DeleteOutline,
+                        contentDescription = "Hapus kunjungan",
+                        onClick = { showDelete = true },
+                        container = DangerSoft,
+                        tint = Danger
+                    )
                 }
             )
         }
 
         item {
-            HairlineCard {
+            val heroShape = RoundedCornerShape(28.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = heroShape,
+                        ambientColor = EmeraldDark.copy(alpha = 0.26f),
+                        spotColor = EmeraldDark.copy(alpha = 0.32f)
+                    )
+                    .clip(heroShape)
+                    .background(HeroGradient)
+            ) {
+                Box(
+                    Modifier
+                        .size(128.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 40.dp, y = (-44).dp)
+                        .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                )
+                Box(
+                    Modifier
+                        .size(72.dp)
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-22).dp, y = 28.dp)
+                        .background(Color.White.copy(alpha = 0.07f), CircleShape)
+                )
                 Row(
-                    Modifier.fillMaxWidth().padding(18.dp),
+                    Modifier.fillMaxWidth().padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DateBadge(visit.tanggalKunjungan)
+                    Column(
+                        Modifier
+                            .size(width = 58.dp, height = 64.dp)
+                            .background(Color.White, RoundedCornerShape(18.dp)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            Fmt.day(visit.tanggalKunjungan),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            color = EmeraldDark
+                        )
+                        Text(
+                            Fmt.monthShort(visit.tanggalKunjungan).uppercase(),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Muted
+                        )
+                    }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             visit.faskesNama ?: "Fasilitas kesehatan",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Ink
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             visit.faskesAlamat.orEmpty().ifBlank { Fmt.prettyDate(visit.tanggalKunjungan) },
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted,
+                            color = Color.White.copy(alpha = 0.84f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 3.dp)
                         )
                         if (!memberName.isNullOrBlank()) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 "Untuk $memberName",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Emerald,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .background(Color.White.copy(alpha = 0.20f), RoundedCornerShape(50))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
                     }
@@ -481,36 +537,21 @@ fun VisitDetailScreen(
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(
-                        "Informasi Kunjungan",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Ink,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                    InfoRow("Anggota", memberName ?: "-")
-                    InfoRow("Faskes", visit.faskesNama ?: "-")
-                    InfoRow("Tanggal", Fmt.prettyDate(visit.tanggalKunjungan))
-                    InfoRow("Dokter", visit.namaDokter.orEmpty().ifBlank { "-" })
-                    InfoRow("Riwayat terkait", relatedRecord?.nama ?: "-")
-                }
+            InfoCard("Informasi Kunjungan", icon = Icons.AutoMirrored.Outlined.EventNote) {
+                InfoRow("Anggota", memberName ?: "-")
+                InfoRow("Faskes", visit.faskesNama ?: "-")
+                InfoRow("Tanggal", Fmt.prettyDate(visit.tanggalKunjungan))
+                InfoRow("Dokter", visit.namaDokter.orEmpty().ifBlank { "-" })
+                InfoRow("Riwayat terkait", relatedRecord?.nama ?: "-")
             }
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(
-                        "Catatan Medis",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Ink
-                    )
-                    NoteBlock("Keluhan", visit.keluhan)
-                    NoteBlock("Diagnosis", visit.diagnosis)
-                    NoteBlock("Tindakan / terapi", visit.tindakanTerapi)
-                    NoteBlock("Catatan", visit.catatan)
-                }
+            InfoCard("Catatan Medis", icon = Icons.Outlined.Description) {
+                NoteBlock("Keluhan", visit.keluhan)
+                NoteBlock("Diagnosis", visit.diagnosis)
+                NoteBlock("Tindakan / terapi", visit.tindakanTerapi)
+                NoteBlock("Catatan", visit.catatan)
             }
         }
 

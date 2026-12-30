@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo JejakSehat (tanpa tulisan) sebagai foreground adaptive icon. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_logo_mark"
-    android:insetLeft="16%"
-    android:insetTop="16%"
-    android:insetRight="16%"
-    android:insetBottom="16%" />
+<!-- Hati + detak jantung, ditempatkan di dalam safe zone adaptive icon (66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#0F8A6A"
+        android:pathData="M54,77C54,77 29,61.5 29,44C29,35.5 35.8,29 44,29C49.2,29 52.3,32.2 54,35.4C55.7,32.2 58.8,29 64,29C72.2,29 79,35.5 79,44C79,61.5 54,77 54,77Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M36,49H44L48,41.5L53.5,56L58,46.5L60.5,49H72" />
+</vector>

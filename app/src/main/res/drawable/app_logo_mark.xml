@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Hati simetris penuh, tidak terpotong -->
+    <path
+        android:fillColor="#0F8A6A"
+        android:pathData="M54,94C54,94 10,66 10,40.5C10,25.5 21.5,14 36,14C44.5,14 50.5,18.5 54,24.5C57.5,18.5 63.5,14 72,14C86.5,14 98,25.5 98,40.5C98,66 54,94 54,94Z" />
+    <!-- Garis detak jantung putih -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M24,53H38L45,41L54,63L61,48L65,53H84" />
+</vector>

@@ -1,6 +1,7 @@
 package com.example.jejaksehat.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,9 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +47,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,21 +68,30 @@ import com.example.jejaksehat.ui.AppTextField
 import com.example.jejaksehat.ui.Badge
 import com.example.jejaksehat.ui.ConfirmDialog
 import com.example.jejaksehat.ui.ErrorState
+import com.example.jejaksehat.ui.FormSection
 import com.example.jejaksehat.ui.FormShell
+import com.example.jejaksehat.ui.GradientIconButton
 import com.example.jejaksehat.ui.HairlineCard
+import com.example.jejaksehat.ui.HeaderIconButton
 import com.example.jejaksehat.ui.InitialAvatar
 import com.example.jejaksehat.ui.InlineError
+import com.example.jejaksehat.ui.InfoCard
 import com.example.jejaksehat.ui.InfoRow
 import com.example.jejaksehat.ui.ListShell
 import com.example.jejaksehat.ui.LoadingState
 import com.example.jejaksehat.ui.PageHeader
 import com.example.jejaksehat.ui.SectionTitle
 import com.example.jejaksehat.ui.theme.Danger
+import com.example.jejaksehat.ui.theme.DangerSoft
 import com.example.jejaksehat.ui.theme.Emerald
 import com.example.jejaksehat.ui.theme.EmeraldDark
+import com.example.jejaksehat.ui.theme.HeroGradient
 import com.example.jejaksehat.ui.theme.Ink
 import com.example.jejaksehat.ui.theme.Mint
+import com.example.jejaksehat.ui.theme.MintStrong
 import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.PageBackground
+import com.example.jejaksehat.ui.theme.PageBackgroundBrush
 import com.example.jejaksehat.util.Fmt
 import com.example.jejaksehat.util.Rules
 
@@ -119,17 +134,11 @@ fun MemberListScreen(
         onRetry = { vm.loadMembers() },
         onRefresh = { vm.loadMembers() },
         actions = {
-            FilledIconButton(
-                onClick = onAdd,
-                modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = Emerald,
-                    contentColor = Color.White
-                )
-            ) {
-                Icon(Icons.Outlined.Add, "Tambah anggota", Modifier.size(22.dp))
-            }
+            GradientIconButton(
+                icon = Icons.Outlined.Add,
+                contentDescription = "Tambah anggota",
+                onClick = onAdd
+            )
         }
     ) {
         items(filtered, key = { it.id }) { member ->
@@ -145,18 +154,30 @@ private fun MemberCard(member: Member, onClick: () -> Unit) {
             Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            InitialAvatar(member.namaLengkap, 48.dp)
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .background(
+                        Brush.linearGradient(listOf(Mint, MintStrong)),
+                        CircleShape
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.75f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                InitialAvatar(member.namaLengkap, 48.dp)
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     member.namaLengkap,
                     style = MaterialTheme.typography.titleMedium,
                     color = Ink,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Row(
-                    Modifier.padding(top = 4.dp),
+                    Modifier.padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -167,18 +188,28 @@ private fun MemberCard(member: Member, onClick: () -> Unit) {
                                 .takeIf { !member.tanggalLahir.isNullOrBlank() },
                             Catalog.label(Catalog.jenisKelamin, member.jenisKelamin)
                                 .takeIf { !member.jenisKelamin.isNullOrBlank() }
-                        ).joinToString(" • "),
+                        ).joinToString(" • ").ifBlank { "Belum ada data fisik" },
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = Muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = Muted
-            )
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .background(Mint, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(19.dp),
+                    tint = Emerald
+                )
+            }
         }
     }
 }
@@ -286,71 +317,79 @@ fun MemberFormScreen(
     ) {
         if (formError != null) InlineError(formError!!)
 
-        AppTextField(
-            label = "Nama lengkap",
-            value = nama,
-            onValueChange = { nama = it; namaError = null; formError = null },
-            error = namaError
-        )
-        AppDropdown(
-            label = "Hubungan",
-            options = Catalog.hubungan,
-            selected = hubungan.ifBlank { null },
-            onSelect = { hubungan = it; hubunganError = null },
-            error = hubunganError
-        )
-        AppDateField(
-            label = "Tanggal lahir",
-            value = tanggalLahir,
-            onChange = { tanggalLahir = it; tanggalError = null },
-            error = tanggalError,
-            allowFuture = false
-        )
-        AppDropdown(
-            label = "Jenis kelamin",
-            options = Catalog.jenisKelamin,
-            selected = jenisKelamin.ifBlank { null },
-            onSelect = { jenisKelamin = it; jenisKelaminError = null },
-            error = jenisKelaminError
-        )
-        AppDropdown(
-            label = "Golongan darah",
-            options = Catalog.golonganDarah,
-            selected = golonganDarah.ifBlank { null },
-            onSelect = { golonganDarah = it; golonganDarahError = null },
-            error = golonganDarahError
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FormSection("Data Diri", icon = Icons.Outlined.Person) {
             AppTextField(
-                label = "Tinggi (cm)",
-                value = tinggi,
-                onValueChange = { tinggi = it; tinggiError = null },
-                error = tinggiError,
-                keyboardType = KeyboardType.Number,
-                modifier = Modifier.weight(1f)
+                label = "Nama lengkap",
+                value = nama,
+                onValueChange = { nama = it; namaError = null; formError = null },
+                error = namaError
             )
-            AppTextField(
-                label = "Berat (kg)",
-                value = berat,
-                onValueChange = { berat = it; beratError = null },
-                error = beratError,
-                keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.weight(1f)
+            AppDropdown(
+                label = "Hubungan",
+                options = Catalog.hubungan,
+                selected = hubungan.ifBlank { null },
+                onSelect = { hubungan = it; hubunganError = null },
+                error = hubunganError
+            )
+            AppDateField(
+                label = "Tanggal lahir",
+                value = tanggalLahir,
+                onChange = { tanggalLahir = it; tanggalError = null },
+                error = tanggalError,
+                allowFuture = false
+            )
+            AppDropdown(
+                label = "Jenis kelamin",
+                options = Catalog.jenisKelamin,
+                selected = jenisKelamin.ifBlank { null },
+                onSelect = { jenisKelamin = it; jenisKelaminError = null },
+                error = jenisKelaminError
+            )
+            AppDropdown(
+                label = "Golongan darah",
+                options = Catalog.golonganDarah,
+                selected = golonganDarah.ifBlank { null },
+                onSelect = { golonganDarah = it; golonganDarahError = null },
+                error = golonganDarahError
             )
         }
-        AppTextField(
-            label = "Catatan (opsional)",
-            value = catatan,
-            onValueChange = { catatan = it },
-            singleLine = false,
-            minLines = 3
-        )
-        Text(
-            "Tinggi 30-250 cm dan berat 1-300 kg bila diisi.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-            fontSize = 11.sp
-        )
+
+        FormSection("Data Fisik (opsional)", icon = Icons.Outlined.HealthAndSafety) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppTextField(
+                    label = "Tinggi (cm)",
+                    value = tinggi,
+                    onValueChange = { tinggi = it; tinggiError = null },
+                    error = tinggiError,
+                    keyboardType = KeyboardType.Number,
+                    modifier = Modifier.weight(1f)
+                )
+                AppTextField(
+                    label = "Berat (kg)",
+                    value = berat,
+                    onValueChange = { berat = it; beratError = null },
+                    error = beratError,
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Text(
+                "Tinggi 30-250 cm dan berat 1-300 kg bila diisi.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
+
+        FormSection("Catatan", icon = Icons.Outlined.Edit) {
+            AppTextField(
+                label = "Catatan (opsional)",
+                value = catatan,
+                onValueChange = { catatan = it },
+                singleLine = false,
+                minLines = 3
+            )
+        }
     }
 }
 
@@ -392,7 +431,7 @@ fun MemberDetailScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding(),
+        modifier = Modifier.fillMaxSize().background(PageBackgroundBrush).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -401,32 +440,84 @@ fun MemberDetailScreen(
                 title = "Detail Anggota",
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Outlined.Edit, "Ubah anggota", tint = Emerald)
-                    }
-                    IconButton(onClick = { showDelete = true }) {
-                        Icon(Icons.Outlined.DeleteOutline, "Hapus anggota", tint = Danger)
-                    }
+                    HeaderIconButton(
+                        icon = Icons.Outlined.Edit,
+                        contentDescription = "Ubah anggota",
+                        onClick = onEdit
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    HeaderIconButton(
+                        icon = Icons.Outlined.DeleteOutline,
+                        contentDescription = "Hapus anggota",
+                        onClick = { showDelete = true },
+                        container = DangerSoft,
+                        tint = Danger
+                    )
                 }
             )
         }
 
         item {
-            HairlineCard {
+            val heroShape = RoundedCornerShape(28.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = heroShape,
+                        ambientColor = EmeraldDark.copy(alpha = 0.26f),
+                        spotColor = EmeraldDark.copy(alpha = 0.32f)
+                    )
+                    .clip(heroShape)
+                    .background(HeroGradient)
+            ) {
+                Box(
+                    Modifier
+                        .size(128.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 40.dp, y = (-44).dp)
+                        .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                )
+                Box(
+                    Modifier
+                        .size(72.dp)
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-22).dp, y = 28.dp)
+                        .background(Color.White.copy(alpha = 0.07f), CircleShape)
+                )
                 Row(
-                    Modifier.fillMaxWidth().padding(18.dp),
+                    Modifier.fillMaxWidth().padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    InitialAvatar(member.namaLengkap, 68.dp)
-                    Spacer(Modifier.width(16.dp))
+                    Box(
+                        Modifier.size(76.dp).background(Color.White.copy(alpha = 0.22f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        InitialAvatar(
+                            member.namaLengkap,
+                            64.dp,
+                            background = Color.White,
+                            foreground = EmeraldDark
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             member.namaLengkap,
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Ink
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.height(5.dp))
-                        Badge(Catalog.label(Catalog.hubungan, member.hubungan))
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            Catalog.label(Catalog.hubungan, member.hubungan),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .background(Color.White.copy(alpha = 0.20f), RoundedCornerShape(50))
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             listOfNotNull(
@@ -439,7 +530,7 @@ fun MemberDetailScreen(
                                 }
                             ).joinToString(" • "),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = Color.White.copy(alpha = 0.86f)
                         )
                     }
                 }
@@ -447,38 +538,30 @@ fun MemberDetailScreen(
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(
-                        "Informasi",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Ink,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                    InfoRow(
-                        "Tanggal lahir",
-                        if (member.tanggalLahir.isNullOrBlank()) "-"
-                        else "${Fmt.prettyDate(member.tanggalLahir)} (${Fmt.age(member.tanggalLahir)})"
-                    )
-                    InfoRow(
-                        "Jenis kelamin",
-                        Catalog.label(Catalog.jenisKelamin, member.jenisKelamin)
-                            .ifBlank { "-" }
-                    )
-                    InfoRow(
-                        "Golongan darah",
-                        member.golonganDarah?.let { Catalog.label(Catalog.golonganDarah, it) } ?: "-"
-                    )
-                    InfoRow("Tinggi", member.tinggiCm?.let { "$it cm" } ?: "-")
-                    InfoRow(
-                        "Berat",
-                        member.beratKg?.let {
-                            val value = if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()
-                            "$value kg"
-                        } ?: "-"
-                    )
-                    InfoRow("Catatan", member.catatan.orEmpty().ifBlank { "-" })
-                }
+            InfoCard("Informasi", icon = Icons.Outlined.Person) {
+                InfoRow(
+                    "Tanggal lahir",
+                    if (member.tanggalLahir.isNullOrBlank()) "-"
+                    else "${Fmt.prettyDate(member.tanggalLahir)} (${Fmt.age(member.tanggalLahir)})"
+                )
+                InfoRow(
+                    "Jenis kelamin",
+                    Catalog.label(Catalog.jenisKelamin, member.jenisKelamin)
+                        .ifBlank { "-" }
+                )
+                InfoRow(
+                    "Golongan darah",
+                    member.golonganDarah?.let { Catalog.label(Catalog.golonganDarah, it) } ?: "-"
+                )
+                InfoRow("Tinggi", member.tinggiCm?.let { "$it cm" } ?: "-")
+                InfoRow(
+                    "Berat",
+                    member.beratKg?.let {
+                        val value = if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()
+                        "$value kg"
+                    } ?: "-"
+                )
+                InfoRow("Catatan", member.catatan.orEmpty().ifBlank { "-" })
             }
         }
 
@@ -520,7 +603,7 @@ fun MemberDetailScreen(
         if (memberVisits.isEmpty()) {
             item {
                 MiniEmpty(
-                    icon = Icons.Outlined.EventNote,
+                    icon = Icons.AutoMirrored.Outlined.EventNote,
                     text = "Belum ada kunjungan yang dicatat untuk anggota ini.",
                     actionLabel = "Catat Kunjungan",
                     onAction = onAddVisit

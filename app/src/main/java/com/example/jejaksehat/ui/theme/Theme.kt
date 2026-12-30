@@ -9,11 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 private val LightColors = lightColorScheme(
@@ -31,19 +31,22 @@ private val LightColors = lightColorScheme(
     onTertiaryContainer = Warning,
     background = PageBackground,
     onBackground = Ink,
-    surface = PageBackground,
+    surface = androidx.compose.ui.graphics.Color.White,
     onSurface = Ink,
     surfaceVariant = Mint,
     onSurfaceVariant = Muted,
     outline = Hairline,
-    outlineVariant = Hairline,
+    outlineVariant = SurfaceSoft,
     error = Danger,
     onError = androidx.compose.ui.graphics.Color.White,
     errorContainer = DangerSoft,
     onErrorContainer = Danger,
+    surfaceTint = Emerald,
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color.White,
+    surfaceContainerLow = androidx.compose.ui.graphics.Color.White,
     surfaceContainer = PageBackground,
     surfaceContainerHigh = Mint,
-    surfaceContainerLow = PageBackground
+    surfaceContainerHighest = MintStrong
 )
 
 @Composable

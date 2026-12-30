@@ -6,11 +6,12 @@ data class User(
     val id: Int,
     val nama: String,
     val email: String,
-    val role: String
+    val role: String,
+    val telepon: String? = null
 )
 
 data class LoginRequest(val email: String, val password: String)
-data class RegisterRequest(val nama: String, val email: String, val password: String)
+data class RegisterRequest(val nama: String, val email: String, val telepon: String, val password: String)
 data class LoginResponse(
     @SerializedName("access_token") val accessToken: String,
     @SerializedName("refresh_token") val refreshToken: String,

@@ -20,10 +20,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -43,10 +46,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.jejaksehat.R
 import com.example.jejaksehat.ui.theme.Emerald
-import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.Teal
 import kotlinx.coroutines.delay
 
 @Composable
@@ -66,7 +71,7 @@ fun SplashScreen(ready: Boolean, onFinished: () -> Unit) {
 
     // Masuk dengan pegas halus (terasa seperti aplikasi profesional).
     val logoScale by animateFloatAsState(
-        targetValue = if (started) 1f else 0.7f,
+        targetValue = if (started) 1f else 0.72f,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow),
         label = "logoScale"
     )
@@ -77,7 +82,7 @@ fun SplashScreen(ready: Boolean, onFinished: () -> Unit) {
     )
     val contentAlpha by animateFloatAsState(
         targetValue = if (started) 1f else 0f,
-        animationSpec = tween(600, delayMillis = 220),
+        animationSpec = tween(650, delayMillis = 220),
         label = "contentAlpha"
     )
 
@@ -85,32 +90,56 @@ fun SplashScreen(ready: Boolean, onFinished: () -> Unit) {
     val float = rememberInfiniteTransition(label = "float")
     val floatY by float.animateFloat(
         initialValue = 0f,
-        targetValue = -10f,
+        targetValue = -9f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = FastOutSlowInEasing),
+            animation = tween(2200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "floatY"
     )
 
-    Box(Modifier.fillMaxSize().background(Color.White)) {
-        Image(
-            painter = painterResource(R.drawable.bg_login),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        // Cahaya lembut di belakang logo.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color(0xFF10A17F), Emerald, Teal)
+                )
+            )
+    ) {
+        // Cahaya lembut di sudut-sudut layar.
         Box(
             Modifier
-                .align(Alignment.Center)
-                .size(340.dp)
+                .size(320.dp)
+                .align(Alignment.TopEnd)
+                .offset(x = 110.dp, y = (-130).dp)
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.45f), Color.Transparent)
-                    )
+                        listOf(Color.White.copy(alpha = 0.28f), Color.Transparent)
+                    ),
+                    CircleShape
                 )
+        )
+        Box(
+            Modifier
+                .size(280.dp)
+                .align(Alignment.BottomStart)
+                .offset(x = (-110).dp, y = 110.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+        Icon(
+            Icons.Outlined.HealthAndSafety,
+            contentDescription = null,
+            modifier = Modifier
+                .size(260.dp)
+                .align(Alignment.CenterEnd)
+                .offset(x = 110.dp, y = 40.dp),
+            tint = Color.White.copy(alpha = 0.07f)
         )
 
         Column(
@@ -122,50 +151,95 @@ fun SplashScreen(ready: Boolean, onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Kartu logo putih dengan bayangan lembut.
+            // Logo dalam kartu kaca putih dengan bayangan lembut.
             Box(
                 modifier = Modifier
-                    .size(176.dp)
+                    .size(164.dp)
                     .graphicsLayer {
                         scaleX = logoScale
                         scaleY = logoScale
                         alpha = logoAlpha
                         translationY = floatY
-                    }
-                    .shadow(
-                        elevation = 26.dp,
-                        shape = CircleShape,
-                        ambientColor = Emerald.copy(alpha = 0.22f),
-                        spotColor = Emerald.copy(alpha = 0.30f)
-                    )
-                    .background(Color.White, CircleShape)
-                    .padding(16.dp),
+                    },
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(R.drawable.app_logo_mark),
-                    contentDescription = "Logo JejakSehat",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
+                Box(
+                    Modifier
+                        .size(164.dp)
+                        .background(Color.White.copy(alpha = 0.12f), CircleShape)
                 )
+                Box(
+                    Modifier
+                        .size(128.dp)
+                        .shadow(
+                            elevation = 22.dp,
+                            shape = CircleShape,
+                            ambientColor = Color.Black.copy(alpha = 0.18f),
+                            spotColor = Color.Black.copy(alpha = 0.22f)
+                        )
+                        .background(Color.White, CircleShape)
+                        .padding(13.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.app_logo_mark),
+                        contentDescription = "Logo JejakSehat",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
 
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(28.dp))
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.graphicsLayer { alpha = contentAlpha }
             ) {
-                LoadingDots(color = Emerald)
-                Spacer(Modifier.height(16.dp))
+                Text(
+                    "JejakSehat",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.5).sp
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Rekam medis keluarga dalam genggaman",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+            }
+
+            Spacer(Modifier.height(38.dp))
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer { alpha = contentAlpha }
+            ) {
+                LoadingDots(color = Color.White)
+                Spacer(Modifier.height(14.dp))
                 Text(
                     "Menyiapkan aplikasi...",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Muted
+                    color = Color.White.copy(alpha = 0.78f)
                 )
             }
+        }
+
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 22.dp)
+                .graphicsLayer { alpha = contentAlpha }
+        ) {
+            Text(
+                "SEHAT • RAPIH • TERPERCAYA",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.62f),
+                letterSpacing = 1.6.sp
+            )
         }
     }
 }

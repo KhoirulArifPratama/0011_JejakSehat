@@ -1,5 +1,7 @@
 package com.example.jejaksehat.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,12 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.LocalHospital
@@ -35,7 +41,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,8 +58,11 @@ import com.example.jejaksehat.ui.AppTextField
 import com.example.jejaksehat.ui.Badge
 import com.example.jejaksehat.ui.ConfirmDialog
 import com.example.jejaksehat.ui.ErrorState
+import com.example.jejaksehat.ui.FormSection
 import com.example.jejaksehat.ui.FormShell
+import com.example.jejaksehat.ui.GradientIconButton
 import com.example.jejaksehat.ui.HairlineCard
+import com.example.jejaksehat.ui.InfoCard
 import com.example.jejaksehat.ui.InfoRow
 import com.example.jejaksehat.ui.InlineError
 import com.example.jejaksehat.ui.ListShell
@@ -57,9 +70,13 @@ import com.example.jejaksehat.ui.LoadingState
 import com.example.jejaksehat.ui.PageHeader
 import com.example.jejaksehat.ui.PillButton
 import com.example.jejaksehat.ui.theme.Emerald
+import com.example.jejaksehat.ui.theme.EmeraldDark
+import com.example.jejaksehat.ui.theme.HeroGradient
 import com.example.jejaksehat.ui.theme.Ink
 import com.example.jejaksehat.ui.theme.Mint
 import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.PageBackground
+import com.example.jejaksehat.ui.theme.PageBackgroundBrush
 import com.example.jejaksehat.util.Rules
 
 @Composable
@@ -115,17 +132,11 @@ fun FacilityListScreen(
         onRefresh = { vm.loadFacilities() },
         actions = {
             if (isAdmin) {
-                FilledIconButton(
-                    onClick = onAdd,
-                    modifier = Modifier.size(48.dp),
-                    shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = Emerald,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(Icons.Outlined.Add, "Tambah faskes", Modifier.size(22.dp))
-                }
+                GradientIconButton(
+                    icon = Icons.Outlined.Add,
+                    contentDescription = "Tambah faskes",
+                    onClick = onAdd
+                )
             }
         },
         filters = {
@@ -136,8 +147,8 @@ fun FacilityListScreen(
                         onClick = { jenisFilter = "" },
                         label = { Text("Semua") },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Mint,
-                            selectedLabelColor = Emerald,
+                            selectedContainerColor = Emerald,
+                            selectedLabelColor = Color.White,
                             containerColor = Color.White,
                             labelColor = Muted
                         )
@@ -149,8 +160,8 @@ fun FacilityListScreen(
                         onClick = { jenisFilter = value },
                         label = { Text(label) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Mint,
-                            selectedLabelColor = Emerald,
+                            selectedContainerColor = Emerald,
+                            selectedLabelColor = Color.White,
                             containerColor = Color.White,
                             labelColor = Muted
                         )
@@ -276,44 +287,46 @@ fun FacilityFormScreen(
     ) {
         if (formError != null) InlineError(formError!!)
 
-        AppTextField(
-            label = "Nama faskes",
-            value = nama,
-            onValueChange = { nama = it; namaError = null; formError = null },
-            error = namaError
-        )
-        AppDropdown(
-            label = "Jenis",
-            options = Catalog.jenisFaskes,
-            selected = jenis.ifBlank { null },
-            onSelect = { jenis = it; jenisError = null },
-            error = jenisError
-        )
-        AppTextField(
-            label = "Kota",
-            value = kota,
-            onValueChange = { kota = it; namaError = null }
-        )
-        AppTextField(
-            label = "Alamat (opsional)",
-            value = alamat,
-            onValueChange = { alamat = it },
-            singleLine = false,
-            minLines = 2
-        )
-        AppTextField(
-            label = "Telepon (opsional)",
-            value = telepon,
-            onValueChange = { telepon = it; teleponError = null },
-            error = teleponError,
-            keyboardType = KeyboardType.Phone
-        )
-        Text(
-            "Kombinasi nama dan kota harus unik. Telepon hanya boleh berisi angka, spasi, +, dan -.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-            fontSize = 11.sp
-        )
+        FormSection("Informasi Faskes", icon = Icons.Outlined.LocalHospital) {
+            AppTextField(
+                label = "Nama faskes",
+                value = nama,
+                onValueChange = { nama = it; namaError = null; formError = null },
+                error = namaError
+            )
+            AppDropdown(
+                label = "Jenis",
+                options = Catalog.jenisFaskes,
+                selected = jenis.ifBlank { null },
+                onSelect = { jenis = it; jenisError = null },
+                error = jenisError
+            )
+            AppTextField(
+                label = "Kota",
+                value = kota,
+                onValueChange = { kota = it; namaError = null }
+            )
+            AppTextField(
+                label = "Alamat (opsional)",
+                value = alamat,
+                onValueChange = { alamat = it },
+                singleLine = false,
+                minLines = 2
+            )
+            AppTextField(
+                label = "Telepon (opsional)",
+                value = telepon,
+                onValueChange = { telepon = it; teleponError = null },
+                error = teleponError,
+                keyboardType = KeyboardType.Phone
+            )
+            Text(
+                "Kombinasi nama dan kota harus unik. Telepon hanya boleh berisi angka, spasi, +, dan -.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
     }
 }
 
@@ -332,45 +345,79 @@ fun FacilityDetailScreen(
     }
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp)
+        Modifier.fillMaxSize().background(PageBackgroundBrush).statusBarsPadding().navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)
     ) {
         PageHeader("Detail Faskes", onBack = onBack)
         when {
             facility != null -> {
-                HairlineCard {
-                    Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                val heroShape = RoundedCornerShape(28.dp)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(
+                            elevation = 12.dp,
+                            shape = heroShape,
+                            ambientColor = EmeraldDark.copy(alpha = 0.26f),
+                            spotColor = EmeraldDark.copy(alpha = 0.32f)
+                        )
+                        .clip(heroShape)
+                        .background(HeroGradient)
+                ) {
+                    Box(
+                        Modifier
+                            .size(136.dp)
+                            .align(Alignment.TopEnd)
+                            .offset(x = 44.dp, y = (-48).dp)
+                            .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                    )
+                    Box(
+                        Modifier
+                            .size(78.dp)
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 24.dp, y = 30.dp)
+                            .background(Color.White.copy(alpha = 0.07f), CircleShape)
+                    )
+                    Column(Modifier.fillMaxWidth().padding(22.dp)) {
+                        Box(
+                            Modifier
+                                .size(58.dp)
+                                .background(Color.White.copy(alpha = 0.20f), RoundedCornerShape(18.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                Modifier.size(46.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Outlined.LocalHospital,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(30.dp),
-                                    tint = Emerald
-                                )
-                            }
-                            Spacer(Modifier.size(10.dp))
-                            Column(Modifier.fillMaxWidth()) {
-                                Text(
-                                    facility.nama,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = Ink
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Badge(Catalog.label(Catalog.jenisFaskes, facility.jenis))
-                            }
+                            Icon(
+                                facilityIcon(facility.jenis),
+                                contentDescription = null,
+                                modifier = Modifier.size(30.dp),
+                                tint = Color.White
+                            )
                         }
-                        Spacer(Modifier.height(16.dp))
-                        InfoRow("Jenis layanan", Catalog.label(Catalog.jenisFaskes, facility.jenis))
-                        InfoRow("Kota", facility.kota.orEmpty().ifBlank { "-" })
-                        InfoRow("Alamat", facility.alamat.orEmpty().ifBlank { "-" })
-                        InfoRow("Telepon", facility.telepon.orEmpty().ifBlank { "-" })
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            facility.nama,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            Catalog.label(Catalog.jenisFaskes, facility.jenis),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .background(Color.White.copy(alpha = 0.20f), RoundedCornerShape(50))
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
                     }
+                }
+                Spacer(Modifier.height(12.dp))
+                InfoCard("Informasi Faskes", icon = Icons.Outlined.LocalHospital) {
+                    InfoRow("Jenis layanan", Catalog.label(Catalog.jenisFaskes, facility.jenis))
+                    InfoRow("Kota", facility.kota.orEmpty().ifBlank { "-" })
+                    InfoRow("Alamat", facility.alamat.orEmpty().ifBlank { "-" })
+                    InfoRow("Telepon", facility.telepon.orEmpty().ifBlank { "-" })
                 }
                 if (onEdit != null) {
                     Spacer(Modifier.height(14.dp))
@@ -380,6 +427,7 @@ fun FacilityDetailScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+                Spacer(Modifier.height(24.dp))
             }
             facilities.error != null -> ErrorState(facilities.error!!) { vm.loadFacilities() }
             facilities.loading -> LoadingState()

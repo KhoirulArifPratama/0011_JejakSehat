@@ -7,9 +7,9 @@ Versi: 1.1.0
 
 | Pemeriksaan | Perintah | Hasil |
 | --- | --- | --- |
-| Unit test Android | `./gradlew testDebugUnitTest` | Lulus 11/11 tes |
+| Unit test Android | `./gradlew testDebugUnitTest` | Lulus 13/13 tes |
 | Build APK debug | `./gradlew assembleDebug` | BUILD SUCCESSFUL |
-| Unit test backend | `cd backend && npm test` | Lulus 10/10 tes |
+| Unit test backend | `cd backend && npm test` | Lulus 12/12 tes |
 | Status repository | `git status` | Bersih |
 
 ## Unit Test Android

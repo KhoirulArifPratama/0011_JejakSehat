@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import com.example.jejaksehat.ui.AppDateField
 import com.example.jejaksehat.ui.AppDropdown
 import com.example.jejaksehat.ui.AppTextField
 import com.example.jejaksehat.ui.ErrorState
+import com.example.jejaksehat.ui.FormSection
 import com.example.jejaksehat.ui.FormShell
 import com.example.jejaksehat.ui.InlineError
 import com.example.jejaksehat.ui.LoadingState
@@ -139,75 +144,82 @@ fun RecordFormScreen(
             InlineError("Belum ada anggota keluarga. Tambahkan anggota terlebih dahulu.")
         }
 
-        AppDropdown(
-            label = "Anggota keluarga",
-            options = members.data.map { it.id.toString() to it.namaLengkap },
-            selected = anggota.ifBlank { null },
-            onSelect = { anggota = it; anggotaError = null },
-            error = anggotaError,
-            enabled = recordId == 0
-        )
-        if (recordId != 0) {
-            Text(
-                "Anggota tidak dapat diubah saat mengedit riwayat.",
-                style = MaterialTheme.typography.bodySmall,
-                color = Muted,
-                fontSize = 11.sp
+        FormSection("Anggota", icon = Icons.Outlined.Person) {
+            AppDropdown(
+                label = "Anggota keluarga",
+                options = members.data.map { it.id.toString() to it.namaLengkap },
+                selected = anggota.ifBlank { null },
+                onSelect = { anggota = it; anggotaError = null },
+                error = anggotaError,
+                enabled = recordId == 0
             )
+            if (recordId != 0) {
+                Text(
+                    "Anggota tidak dapat diubah saat mengedit riwayat.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                    fontSize = 11.sp
+                )
+            }
         }
 
-        AppTextField(
-            label = "Nama penyakit / alergen",
-            value = nama,
-            onValueChange = { nama = it; namaError = null; formError = null },
-            error = namaError
-        )
-        AppDropdown(
-            label = "Kategori",
-            options = Catalog.kategoriRiwayat,
-            selected = kategori.ifBlank { null },
-            onSelect = {
-                kategori = it
-                kategoriError = null
-                keparahanError = null
-            },
-            error = kategoriError
-        )
-        AppDateField(
-            label = "Tanggal mulai (opsional)",
-            value = tanggalMulai,
-            onChange = { tanggalMulai = it; tanggalError = null },
-            error = tanggalError,
-            allowFuture = false
-        )
-        AppDropdown(
-            label = "Status",
-            options = Catalog.statusRiwayat,
-            selected = status.ifBlank { null },
-            onSelect = { status = it }
-        )
-        if (kategori == "ALERGI") {
+        FormSection("Detail Riwayat", icon = Icons.Outlined.HealthAndSafety) {
+            AppTextField(
+                label = "Nama penyakit / alergen",
+                value = nama,
+                onValueChange = { nama = it; namaError = null; formError = null },
+                error = namaError
+            )
             AppDropdown(
-                label = "Tingkat keparahan",
-                options = Catalog.keparahan,
-                selected = keparahan.ifBlank { null },
-                onSelect = { keparahan = it; keparahanError = null },
-                error = keparahanError
+                label = "Kategori",
+                options = Catalog.kategoriRiwayat,
+                selected = kategori.ifBlank { null },
+                onSelect = {
+                    kategori = it
+                    kategoriError = null
+                    keparahanError = null
+                },
+                error = kategoriError
+            )
+            AppDateField(
+                label = "Tanggal mulai (opsional)",
+                value = tanggalMulai,
+                onChange = { tanggalMulai = it; tanggalError = null },
+                error = tanggalError,
+                allowFuture = false
+            )
+            AppDropdown(
+                label = "Status",
+                options = Catalog.statusRiwayat,
+                selected = status.ifBlank { null },
+                onSelect = { status = it }
+            )
+            if (kategori == "ALERGI") {
+                AppDropdown(
+                    label = "Tingkat keparahan",
+                    options = Catalog.keparahan,
+                    selected = keparahan.ifBlank { null },
+                    onSelect = { keparahan = it; keparahanError = null },
+                    error = keparahanError
+                )
+            }
+        }
+
+        FormSection("Gejala & Catatan", icon = Icons.Outlined.Edit) {
+            AppTextField(
+                label = "Gejala / reaksi (opsional)",
+                value = gejala,
+                onValueChange = { gejala = it },
+                singleLine = false,
+                minLines = 2
+            )
+            AppTextField(
+                label = "Catatan (opsional)",
+                value = catatan,
+                onValueChange = { catatan = it },
+                singleLine = false,
+                minLines = 3
             )
         }
-        AppTextField(
-            label = "Gejala / reaksi (opsional)",
-            value = gejala,
-            onValueChange = { gejala = it },
-            singleLine = false,
-            minLines = 2
-        )
-        AppTextField(
-            label = "Catatan (opsional)",
-            value = catatan,
-            onValueChange = { catatan = it },
-            singleLine = false,
-            minLines = 3
-        )
     }
 }

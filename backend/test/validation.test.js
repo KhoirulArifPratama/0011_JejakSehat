@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validDate, validPhone, validEmail } from '../src/validation.js';
+import { validDate, validPhone, validEmail, validName } from '../src/validation.js';
 
 const day = 24 * 60 * 60 * 1000;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
@@ -68,4 +68,22 @@ test('validEmail menolak spasi ganda dan domain tanpa titik', () => {
   assert.equal(validEmail('pasien@@jejaksehat.local'), false);
   assert.equal(validEmail('pasien@jejaksehat'), false);
   assert.equal(validEmail('   '), false);
+});
+
+test('validName hanya menerima huruf dan pemisah nama wajar', () => {
+  assert.equal(validName('Raka Pratama'), true);
+  assert.equal(validName("Siti Nur'aini"), true);
+  assert.equal(validName('Raka 123'), false);
+  assert.equal(validName('R@ka'), false);
+  assert.equal(validName('Al'), false);
+  assert.equal(validName(null), false);
+});
+
+test('validPhone untuk register wajib diisi dan 10-15 digit', () => {
+  assert.equal(validPhone('081234567890', true), true);
+  assert.equal(validPhone('+62 812-3456-7890', true), true);
+  assert.equal(validPhone('0812abc3456', true), false);
+  assert.equal(validPhone('0812', true), false);
+  assert.equal(validPhone('', true), false);
+  assert.equal(validPhone('0812.3456.789', true), false);
 });
