@@ -6,15 +6,23 @@
 - [ ] Jalankan `backend/schema.sql`.
 - [ ] Isi `backend/.env`.
 - [ ] Jalankan `npm install` pada folder `backend`.
-- [ ] Jalankan `npm run seed:admin`.
+- [ ] Jalankan `npm run seed:demo` (sekaligus membuat akun admin dan data dummy lengkap; detail di `docs/DATA_DUMMY.md`).
 - [ ] Jalankan `npm start`.
 - [ ] Hubungkan emulator ke backend dengan `adb reverse tcp:3000 tcp:3000`.
 - [ ] Jalankan APK pada emulator Android API 26+.
 
+## Akun Demo
+
+| Peran | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@jejaksehat.local` | `Admin12345` |
+| Pasien utama | `pasien@jejaksehat.local` | `Pasien12345` |
+| Pasien kedua | `budi@jejaksehat.local` | `Pasien12345` |
+
 ## Alur Pasien
 
-- [ ] Register akun Pasien.
-- [ ] Login Pasien.
+- [ ] Register akun Pasien dan uji validasi nama (menolak angka) serta nomor HP (menolak huruf, 10-15 digit).
+- [ ] Login Pasien (bisa memakai akun demo `pasien@jejaksehat.local`).
 - [ ] Tunjukkan role Pasien pada Profil.
 - [ ] Tambah anggota keluarga.
 - [ ] Cari anggota berdasarkan nama.
@@ -30,7 +38,7 @@
 
 ## Alur Admin
 
-- [ ] Login menggunakan akun hasil seeder.
+- [ ] Login menggunakan akun admin hasil seeder (`admin@jejaksehat.local` / `Admin12345`).
 - [ ] Tunjukkan role Admin.
 - [ ] Tambah faskes.
 - [ ] Cari faskes berdasarkan nama/kota.

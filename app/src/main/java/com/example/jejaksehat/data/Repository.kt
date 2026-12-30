@@ -21,10 +21,13 @@ class JejakSehatRepository(
     private val store: SessionStore,
     val files: FileManager
 ) {
-    suspend fun <T> safe(block: suspend () -> T): ApiResult<T> = try {
-        ApiResult.Ok(block())
-    } catch (e: Exception) {
-        ApiResult.Err(describe(e), (e as? HttpException)?.code())
+    suspend fun <T> safe(block: suspend () -> T): ApiResult<T> = withContext(Dispatchers.IO) {
+        try {
+            ApiResult.Ok(block())
+        } catch (e: Exception) {
+            ApiResult.Err(
+                describe(e), (e as? HttpException)?.code())
+        }
     }
 
     suspend fun login(email: String, password: String): ApiResult<User> =
@@ -37,8 +40,8 @@ class JejakSehatRepository(
             is ApiResult.Err -> r
         }
 
-    suspend fun register(nama: String, email: String, password: String): ApiResult<User> =
-        safe { api.register(RegisterRequest(nama.trim(), email.trim().lowercase(), password.noLineBreaks())) }
+    suspend fun register(nama: String, email: String, telepon: String, password: String): ApiResult<User> =
+        safe { api.register(RegisterRequest(nama.trim(), email.trim().lowercase(), telepon.trim(), password.noLineBreaks())) }
 
     suspend fun me(): ApiResult<User> = when (val r = safe { api.me() }) {
         is ApiResult.Ok -> { store.saveUser(r.value); r }

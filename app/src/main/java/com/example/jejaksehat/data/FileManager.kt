@@ -90,7 +90,7 @@ class FileManager(private val context: Context) {
             val name = "dok_${kunjunganId}_${System.currentTimeMillis()}.jpg"
             temp.copyTo(file(name), overwrite = true)
             temp.delete()
-            ImportedFile(name, "image/jpeg", (file(name).length() / 1024L).toInt())
+            ImportedFile(name, "image/jpeg", (file(name).length() / 1024L).toInt().coerceAtLeast(1))
         }
     }
 }

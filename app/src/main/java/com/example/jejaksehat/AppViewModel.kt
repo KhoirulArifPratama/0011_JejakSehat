@@ -101,13 +101,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun getRememberedEmail(): String = withContext(Dispatchers.IO) { store.getRememberedEmail() }
+    suspend fun getRememberedPassword(): String = withContext(Dispatchers.IO) { store.getRememberedPassword() }
     suspend fun saveRememberedEmail(email: String) = withContext(Dispatchers.IO) { store.saveRememberedEmail(email) }
-    suspend fun clearRememberedEmail() = withContext(Dispatchers.IO) { store.clearRememberedEmail() }
+    suspend fun clearRememberedEmail() = withContext(Dispatchers.IO) { store.clearRememberedCredentials() }
 
-    fun login(email: String, password: String, onResult: (Boolean, String?) -> Unit) {
+    private fun cleanPassword(password: String) = password.replace("\r", "").replace("\n", "")
+
+    fun login(email: String, password: String, remember: Boolean, onResult: (Boolean, String?) -> Unit) {
         viewModelScope.launch {
             when (val r = repo.login(email, password)) {
                 is ApiResult.Ok -> {
+                    // Simpan kredensial setelah login sukses agar tetap terisi saat logout.
+                    withContext(Dispatchers.IO) {
+                        if (remember) {
+                            store.saveRememberedCredentials(email.trim(), cleanPassword(password))
+                        } else {
+                            store.clearRememberedCredentials()
+                        }
+                    }
                     _session.value = SessionUi(checking = false, user = r.value)
                     onResult(true, null)
                 }
@@ -116,10 +127,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun register(nama: String, email: String, password: String, onResult: (Boolean, String?, Int?) -> Unit) {
+    fun register(nama: String, email: String, telepon: String, password: String, onResult: (Boolean, String?, Int?) -> Unit) {
         viewModelScope.launch {
-            when (val r = repo.register(nama, email, password)) {
-                is ApiResult.Ok -> onResult(true, null, null)
+            when (val r = repo.register(nama, email, telepon, password)) {
+                is ApiResult.Ok -> {
+                    // Prefill form login dengan akun yang baru didaftarkan.
+                    withContext(Dispatchers.IO) {
+                        store.saveRememberedCredentials(email.trim(), cleanPassword(password))
+                    }
+                    onResult(true, null, null)
+                }
                 is ApiResult.Err -> onResult(false, r.message, r.code)
             }
         }
@@ -134,7 +151,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Dinaikkan saat sesi berakhir agar respons lama yang masih berjalan diabaikan. */
+    private var dataGeneration = 0
+
     private fun clearData() {
+        dataGeneration++
         _members.value = Loadable(emptyList())
         _records.value = Loadable(emptyList())
         _visits.value = Loadable(emptyList())
@@ -167,11 +188,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         fetcher: suspend () -> ApiResult<List<T>>
     ) {
         if (flow.value.loading) return
+        // Jangan memuat data saat tidak ada sesi aktif (mis. setelah logout).
+        if (_session.value.user == null) return
+        val generation = dataGeneration
         flow.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             when (val r = fetcher()) {
-                is ApiResult.Ok -> flow.value = Loadable(r.value)
-                is ApiResult.Err -> {
+                is ApiResult.Ok -> if (generation == dataGeneration) flow.value = Loadable(r.value)
+                is ApiResult.Err -> if (generation == dataGeneration) {
                     flow.update { it.copy(loading = false, error = r.message) }
                     messages.tryEmit(UiMessage(r.message) { retry() })
                 }

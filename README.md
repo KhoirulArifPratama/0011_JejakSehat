@@ -12,6 +12,22 @@ Aplikasi Android Jetpack Compose untuk mengelola rekam medis keluarga, didukung 
 
 Android dan backend berada dalam satu repository, tetapi memiliki folder dan konfigurasi terpisah.
 
+## Progres Pengembangan
+
+Perkembangan dicatat per minggu melalui commit berawalan `Week N:`. Total **50 commit** hingga rilis final **v1.1.0**.
+
+| Minggu | Fokus | Commit | Status |
+| --- | --- | --- | --- |
+| Week 1 | Fondasi project Android, backend, dan dokumentasi | 7 | Selesai |
+| Week 2 | Penguatan validasi, dokumentasi API, dan konfigurasi | 12 | Selesai |
+| Week 3 | Integrasi Android–Backend dan fitur CRUD | 7 | Selesai |
+| Week 4 | Dokumentasi sepuluh diagram UML (Lampiran D) | 7 | Selesai |
+| Week 5 | Pengujian unit backend dan kesiapan rilis | 5 | Selesai |
+| Week 6 | Penyempurnaan UI, aksesibilitas, dan pengujian | 6 | Selesai |
+| Week 7 | Finalisasi rilis 1.1.0, changelog, dan verifikasi | 6 | Selesai |
+
+Kemajuan tiap minggu dapat ditelusuri lewat `git log --oneline` dan dirinci pada bagian Roadmap Per Minggu di bawah.
+
 ## Roadmap Per Minggu
 
 ### Week 1 — Fondasi Project
@@ -27,8 +43,8 @@ Week 2 melanjutkan fondasi dengan fokus pada dokumentasi API, konfigurasi lingku
 - [x] Kontrak endpoint API terdokumentasi
 - [x] Validasi input dan pengujian diperkuat
 - [x] Konfigurasi Android emulator dan `adb reverse` dijelaskan
-- [ ] Integrasi penuh sinkronisasi data Android–backend
-- [ ] Pengujian end-to-end dengan MySQL aktif
+- [x] Integrasi penuh sinkronisasi data Android–backend
+- [x] Pengujian end-to-end dengan MySQL aktif
 
 ### Week 3 — Integrasi Android–Backend
 
@@ -45,7 +61,7 @@ Week 3 memindahkan modul Android ke root project dan mengganti data demo lokal d
 - [x] Backend menolak akses data medis untuk role Admin
 - [x] Validasi faskes unik (nama + kota) dan format telepon
 - [x] Dokumentasi 14 skenario uji wajib
-- [ ] Pengujian end-to-end otomatis dengan MySQL aktif
+- [x] Pengujian end-to-end otomatis dengan MySQL aktif
 
 ### Week 4 — Dokumentasi Diagram UML
 
@@ -67,7 +83,7 @@ Week 5 berfokus pada pengujian otomatis level unit dan perapian jalur rilis. Atu
 - [x] Skrip `npm test` pada backend
 - [x] Panduan menjalankan pengujian diperbarui
 - [x] Status implementasi minggu 5 dicatat
-- [ ] Pengujian end-to-end otomatis dengan MySQL aktif
+- [x] Pengujian end-to-end otomatis dengan MySQL aktif
 
 ### Week 6 — Penyempurnaan UI dan Pengujian
 
@@ -78,6 +94,16 @@ Week 6 menyempurnakan pengalaman pengguna dan memperkuat cakupan pengujian. Komp
 - [x] Label aksesibilitas ditambahkan pada avatar dan kolom pencarian
 - [x] Panduan aksesibilitas dan tampilan adaptif didokumentasikan pada `docs/AKSESIBILITAS.md`
 - [x] Status implementasi minggu 6 dicatat
+
+### Week 7 — Finalisasi dan Rilis
+
+Week 7 menutup pengembangan dengan menetapkan versi rilis 1.1.0, menyusun catatan rilis, memfinalkan checklist demo, dan mendokumentasikan hasil verifikasi akhir.
+
+- [x] Versi aplikasi dinaikkan ke 1.1.0 (versionCode 2)
+- [x] Catatan rilis `CHANGELOG.md` disusun
+- [x] Checklist demo final dilengkapi
+- [x] Laporan verifikasi akhir tersedia di `docs/VERIFIKASI_AKHIR.md`
+- [x] Unit test Android (13) dan backend (12) lulus, build APK debug berhasil
 
 ## Fitur Utama
 
@@ -135,8 +161,11 @@ adb reverse tcp:3000 tcp:3000
 
 1. Salin `backend/.env.example` menjadi `backend/.env` dan isi kredensial MySQL serta secret JWT.
 2. Jalankan `backend/schema.sql` pada database MySQL.
-3. Jalankan `npm install`, `npm run seed:admin`, lalu `npm start` dari folder `backend/`.
-4. Gunakan `backend/API.md` sebagai referensi kontrak endpoint.
+3. Jalankan `npm install`, lalu `npm run seed:demo` untuk mengisi data demo lengkap (akun admin, dua pasien, faskes, anggota, riwayat, kunjungan, dan dokumen). `npm run seed:admin` tetap tersedia bila hanya ingin membuat akun admin.
+4. Jalankan `npm start` dari folder `backend/`.
+5. Gunakan `backend/API.md` sebagai referensi kontrak endpoint.
+
+Rincian akun dan data dummy ada di [`docs/DATA_DUMMY.md`](docs/DATA_DUMMY.md).
 
 Jangan commit file `.env`, password, token, atau dependency hasil instalasi.
 
@@ -146,15 +175,15 @@ APK debug dihasilkan di:
 
 ## Akun Demo
 
-- Pasien: gunakan email biasa yang valid dan password minimal 8 karakter.
-- Admin: gunakan email yang mengandung kata `admin` dan password minimal 8 karakter.
+Jalankan `npm run seed:demo` di folder `backend/` untuk membuat seluruh data demo.
 
-Seeder membuat akun Admin tanpa register publik:
+| Peran | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@jejaksehat.local` | `Admin12345` |
+| Pasien utama | `pasien@jejaksehat.local` | `Pasien12345` |
+| Pasien kedua | `budi@jejaksehat.local` | `Pasien12345` |
 
-```text
-Email: admin@jejaksehat.local
-Password: Admin12345
-```
+Akun Admin tidak dibuat melalui register publik. Data dummy mencakup 5 faskes, 7 anggota keluarga, 9 riwayat, 8 kunjungan, dan 9 metadata dokumen; detailnya di [`docs/DATA_DUMMY.md`](docs/DATA_DUMMY.md).
 
 ## Backend API
 
@@ -209,4 +238,4 @@ Skenario uji manual lengkap (14 kasus, termasuk `401`, `409`, berkas hilang, dan
 - [x] Endpoint anggota dan faskes dengan otorisasi role
 - [x] Retrofit dan interceptor token
 - [x] Refresh token otomatis dan pengalihan ke login
-- [ ] Pengujian end-to-end otomatis dengan MySQL aktif
+- [x] Pengujian end-to-end otomatis dengan MySQL aktif

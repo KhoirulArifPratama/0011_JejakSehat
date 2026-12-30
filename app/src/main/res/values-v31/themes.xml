@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Android 12+ system splash: tampilkan ikon aplikasi (logo baru) di atas
-         background mint agar transisi ke splash screen Compose terasa mulus. -->
+    <!-- Android 12+ system splash: latar hijau + ikon logo yang sama dengan
+         loading screen Compose, lalu menyatu ke ring dan judul. -->
     <style name="Theme.JejakSehat" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>

@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -76,18 +78,25 @@ import com.example.jejaksehat.ui.AppDropdown
 import com.example.jejaksehat.ui.AppTextField
 import com.example.jejaksehat.ui.ConfirmDialog
 import com.example.jejaksehat.ui.ErrorState
+import com.example.jejaksehat.ui.FormSection
 import com.example.jejaksehat.ui.FormShell
 import com.example.jejaksehat.ui.HairlineCard
+import com.example.jejaksehat.ui.HeaderIconButton
 import com.example.jejaksehat.ui.InlineError
+import com.example.jejaksehat.ui.InfoCard
 import com.example.jejaksehat.ui.InfoRow
 import com.example.jejaksehat.ui.LoadingState
 import com.example.jejaksehat.ui.PageHeader
 import com.example.jejaksehat.ui.PillOutlineButton
 import com.example.jejaksehat.ui.theme.Danger
+import com.example.jejaksehat.ui.theme.DangerSoft
 import com.example.jejaksehat.ui.theme.Emerald
 import com.example.jejaksehat.ui.theme.Ink
 import com.example.jejaksehat.ui.theme.Mint
 import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.Hairline
+import com.example.jejaksehat.ui.theme.PageBackground
+import com.example.jejaksehat.ui.theme.PageBackgroundBrush
 import com.example.jejaksehat.ui.theme.Warning
 import com.example.jejaksehat.ui.theme.WarningSoft
 import com.example.jejaksehat.util.Fmt
@@ -404,40 +413,35 @@ fun DocumentFormScreen(
             )
         }
 
-        AppTextField(
-            label = "Judul dokumen",
-            value = judul,
-            onValueChange = { judul = it; judulError = null; formError = null },
-            error = judulError
-        )
-        AppDropdown(
-            label = "Jenis dokumen",
-            options = Catalog.jenisDokumen,
-            selected = jenis.ifBlank { null },
-            onSelect = { jenis = it; jenisError = null },
-            error = jenisError
-        )
-        AppDateField(
-            label = "Tanggal dokumen (opsional)",
-            value = tanggal,
-            onChange = { tanggal = it },
-            allowFuture = true
-        )
+        FormSection("Informasi Dokumen", icon = Icons.Outlined.Description) {
+            AppTextField(
+                label = "Judul dokumen",
+                value = judul,
+                onValueChange = { judul = it; judulError = null; formError = null },
+                error = judulError
+            )
+            AppDropdown(
+                label = "Jenis dokumen",
+                options = Catalog.jenisDokumen,
+                selected = jenis.ifBlank { null },
+                onSelect = { jenis = it; jenisError = null },
+                error = jenisError
+            )
+            AppDateField(
+                label = "Tanggal dokumen (opsional)",
+                value = tanggal,
+                onChange = { tanggal = it },
+                allowFuture = true
+            )
+        }
 
-        HairlineCard {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(
-                    "Berkas gambar",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Ink
-                )
+        FormSection("Berkas Gambar", icon = Icons.Outlined.Image) {
                 Text(
                     "Hanya JPG atau PNG, maksimal 5 MB.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                     fontSize = 11.sp
                 )
-                Spacer(Modifier.height(10.dp))
 
                 val previewFile = newFile ?: existingFile
                 when {
@@ -539,16 +543,17 @@ fun DocumentFormScreen(
                         )
                     }
                 }
-            }
         }
 
-        AppTextField(
-            label = "Catatan (opsional)",
-            value = catatan,
-            onValueChange = { catatan = it },
-            singleLine = false,
-            minLines = 3
-        )
+        FormSection("Catatan", icon = Icons.Outlined.Edit) {
+            AppTextField(
+                label = "Catatan (opsional)",
+                value = catatan,
+                onValueChange = { catatan = it },
+                singleLine = false,
+                minLines = 3
+            )
+        }
     }
 }
 
@@ -585,7 +590,7 @@ fun DocumentDetailScreen(
     val exists = file.exists()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding(),
+        modifier = Modifier.fillMaxSize().background(PageBackgroundBrush).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -594,23 +599,39 @@ fun DocumentDetailScreen(
                 title = "Detail Dokumen",
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Outlined.Edit, "Ubah dokumen", tint = Emerald)
-                    }
-                    IconButton(onClick = { showDelete = true }) {
-                        Icon(Icons.Outlined.DeleteOutline, "Hapus dokumen", tint = Danger)
-                    }
+                    HeaderIconButton(
+                        icon = Icons.Outlined.Edit,
+                        contentDescription = "Ubah dokumen",
+                        onClick = onEdit
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    HeaderIconButton(
+                        icon = Icons.Outlined.DeleteOutline,
+                        contentDescription = "Hapus dokumen",
+                        onClick = { showDelete = true },
+                        container = DangerSoft,
+                        tint = Danger
+                    )
                 }
             )
         }
 
         item {
             if (exists) {
-                LocalImageFile(
-                    file = file,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp, max = 460.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    color = Color.White,
+                    border = BorderStroke(1.dp, Hairline),
+                    shadowElevation = 10.dp
+                ) {
+                    LocalImageFile(
+                        file = file,
+                        modifier = Modifier.fillMaxWidth().padding(6.dp)
+                            .heightIn(min = 220.dp, max = 460.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                    )
+                }
             } else {
                 HairlineCard {
                     Column(
@@ -648,21 +669,14 @@ fun DocumentDetailScreen(
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(
-                        document.judul,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Ink
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    InfoRow("Jenis", Catalog.label(Catalog.jenisDokumen, document.jenis))
-                    InfoRow("Tanggal", Fmt.prettyDate(document.tanggalDokumen))
-                    InfoRow("Ukuran", "${document.ukuranKb ?: 0} KB")
-                    InfoRow("Nama berkas", document.namaBerkas)
-                    InfoRow("Kunjungan", visit?.faskesNama ?: "-")
-                    InfoRow("Catatan", document.catatan.orEmpty().ifBlank { "-" })
-                }
+            InfoCard("Informasi Dokumen", icon = Icons.Outlined.Description) {
+                InfoRow("Judul", document.judul)
+                InfoRow("Jenis", Catalog.label(Catalog.jenisDokumen, document.jenis))
+                InfoRow("Tanggal", Fmt.prettyDate(document.tanggalDokumen))
+                InfoRow("Ukuran", "${document.ukuranKb ?: 0} KB")
+                InfoRow("Nama berkas", document.namaBerkas)
+                InfoRow("Kunjungan", visit?.faskesNama ?: "-")
+                InfoRow("Catatan", document.catatan.orEmpty().ifBlank { "-" })
             }
         }
 

@@ -1,6 +1,7 @@
 package com.example.jejaksehat.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -35,8 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,17 +50,21 @@ import com.example.jejaksehat.AppViewModel
 import com.example.jejaksehat.BuildConfig
 import com.example.jejaksehat.ui.Badge
 import com.example.jejaksehat.ui.ConfirmDialog
-import com.example.jejaksehat.ui.HairlineCard
-import com.example.jejaksehat.ui.InitialAvatar
+import com.example.jejaksehat.ui.InfoCard
 import com.example.jejaksehat.ui.InfoRow
 import com.example.jejaksehat.ui.PageHeader
 import com.example.jejaksehat.ui.PillButton
+import com.example.jejaksehat.ui.ProfileAvatar
 import com.example.jejaksehat.ui.theme.Danger
+import com.example.jejaksehat.ui.theme.DangerSoft
 import com.example.jejaksehat.ui.theme.Emerald
 import com.example.jejaksehat.ui.theme.EmeraldDark
+import com.example.jejaksehat.ui.theme.HeroGradient
 import com.example.jejaksehat.ui.theme.Ink
 import com.example.jejaksehat.ui.theme.Mint
 import com.example.jejaksehat.ui.theme.Muted
+import com.example.jejaksehat.ui.theme.PageBackground
+import com.example.jejaksehat.ui.theme.PageBackgroundBrush
 import com.example.jejaksehat.ui.theme.Warning
 import com.example.jejaksehat.ui.theme.WarningSoft
 import java.util.Locale
@@ -79,7 +89,7 @@ fun ProfileScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding(),
+        modifier = Modifier.fillMaxSize().background(PageBackgroundBrush).statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -88,129 +98,110 @@ fun ProfileScreen(
         }
 
         item {
-            HairlineCard {
+            val heroShape = RoundedCornerShape(28.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = heroShape,
+                        ambientColor = EmeraldDark.copy(alpha = 0.26f),
+                        spotColor = EmeraldDark.copy(alpha = 0.32f)
+                    )
+                    .clip(heroShape)
+                    .background(HeroGradient)
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), heroShape)
+            ) {
+                Box(
+                    Modifier
+                        .size(132.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 42.dp, y = (-46).dp)
+                        .background(Color.White.copy(alpha = 0.08f), CircleShape)
+                )
+                Box(
+                    Modifier
+                        .size(76.dp)
+                        .align(Alignment.BottomStart)
+                        .offset(x = (-24).dp, y = 30.dp)
+                        .background(Color.White.copy(alpha = 0.07f), CircleShape)
+                )
                 Column(
-                    Modifier.fillMaxWidth().padding(20.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    InitialAvatar(user?.nama, 82.dp)
-                    Spacer(Modifier.height(12.dp))
+                    ProfileAvatar(name = user?.nama, size = 80.dp)
+                    Spacer(Modifier.height(14.dp))
                     Text(
                         user?.nama ?: "-",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Ink
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         user?.email ?: "-",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
+                        color = Color.White.copy(alpha = 0.84f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.dp)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
-                    Spacer(Modifier.height(10.dp))
-                    Badge(
-                        if (admin) "ADMIN" else "PASIEN",
-                        background = if (admin) WarningSoft else Mint,
-                        foreground = if (admin) Warning else Emerald
-                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .background(Color.White.copy(alpha = 0.16f), RoundedCornerShape(50))
+                            .border(1.dp, Color.White.copy(alpha = 0.26f), RoundedCornerShape(50))
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Box(
+                            Modifier
+                                .size(5.dp)
+                                .background(Color.White.copy(alpha = 0.95f), CircleShape)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (admin) "ADMIN" else "PASIEN",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            letterSpacing = 0.8.sp
+                        )
+                    }
                 }
             }
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(30.dp).background(Mint, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Outlined.Person,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = Emerald
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "Informasi Akun",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Ink
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    InfoRow("Nama lengkap", user?.nama ?: "-")
-                    InfoRow("Email", user?.email ?: "-")
-                    InfoRow("Role", if (admin) "ADMIN" else "PASIEN")
-                }
+            InfoCard("Informasi Akun", icon = Icons.Outlined.Person) {
+                InfoRow("Nama lengkap", user?.nama ?: "-")
+                InfoRow("Email", user?.email ?: "-")
+                InfoRow("Nomor HP", user?.telepon ?: "-")
+                InfoRow("Role", if (admin) "ADMIN" else "PASIEN")
             }
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(30.dp).background(Mint, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Outlined.FolderOpen,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = Emerald
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "Penyimpanan Lokal",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Ink
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    InfoRow("Jumlah berkas", "${storage.fileCount} berkas")
-                    InfoRow("Total ukuran", formatSize(storage.totalKb))
-                    InfoRow("Lokasi", "filesDir/dokumen")
-                    Text(
-                        "Berkas dokumen medis disimpan di penyimpanan internal aplikasi. Server hanya menyimpan metadata dokumen (nama berkas, tipe, dan ukuran).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
+            InfoCard("Penyimpanan Lokal", icon = Icons.Outlined.FolderOpen) {
+                InfoRow("Jumlah berkas", "${storage.fileCount} berkas")
+                InfoRow("Total ukuran", formatSize(storage.totalKb))
+                InfoRow("Lokasi", "filesDir/dokumen")
+                Text(
+                    "Berkas dokumen medis disimpan di penyimpanan internal aplikasi. Server hanya menyimpan metadata dokumen (nama berkas, tipe, dan ukuran).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
         }
 
         item {
-            HairlineCard {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(30.dp).background(Mint, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Outlined.HealthAndSafety,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = Emerald
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "Tentang Aplikasi",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Ink
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    InfoRow("Versi", BuildConfig.VERSION_NAME)
-                    InfoRow("Server API", BuildConfig.API_BASE_URL)
-                }
+            InfoCard("Tentang Aplikasi", icon = Icons.Outlined.HealthAndSafety) {
+                InfoRow("Versi", BuildConfig.VERSION_NAME)
+                InfoRow("Server API", BuildConfig.API_BASE_URL)
             }
         }
 
@@ -222,7 +213,8 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 loading = loggingOut,
                 icon = Icons.AutoMirrored.Outlined.Logout,
-                container = Danger
+                container = DangerSoft,
+                contentColor = Danger
             )
         }
 
@@ -232,7 +224,8 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = Muted,
                 fontSize = 11.sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -255,5 +248,5 @@ fun ProfileScreen(
 }
 
 private fun formatSize(kb: Long): String =
-    if (kb >= 1024) String.format(Locale("id", "ID"), "%.1f MB", kb / 1024.0)
+    if (kb >= 1024) String.format(Locale.forLanguageTag("id-ID"), "%.1f MB", kb / 1024.0)
     else "$kb KB"
